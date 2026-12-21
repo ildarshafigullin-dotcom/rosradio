@@ -28,6 +28,7 @@ jobs:
             -I "$SDK_JAR" \
             --manifest AndroidManifest.xml \
             -R build/res.zip \
+            --auto-add-overlay \
             --java build/gen \
             --min-sdk-version 21 \
             --target-sdk-version 34
