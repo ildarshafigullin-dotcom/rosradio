@@ -22,15 +22,19 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final int RUNTIME_PERMISSIONS_REQUEST_CODE = 1002;
+    private static final int AUDIO_PERMISSION_REQUEST_CODE = 1003;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
+    private PermissionRequest pendingMediaRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,14 +108,37 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            request.grant(request.getResources());
-                        }
-                    });
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || request == null) {
+                    return;
                 }
+                String[] requested = request.getResources();
+                List<String> neededRuntimePermissions = new ArrayList<>();
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && requested != null) {
+                    for (String res : requested) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                neededRuntimePermissions.add(Manifest.permission.RECORD_AUDIO);
+                            }
+                        }
+                    }
+                }
+
+                if (!neededRuntimePermissions.isEmpty()) {
+                    pendingMediaRequest = request;
+                    requestPermissions(
+                            neededRuntimePermissions.toArray(new String[0]),
+                            AUDIO_PERMISSION_REQUEST_CODE
+                    );
+                    return;
+                }
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        request.grant(request.getResources());
+                    }
+                });
             }
 
             @Override
@@ -220,6 +247,29 @@ public class MainActivity extends Activity {
             pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
+        } else if (requestCode == AUDIO_PERMISSION_REQUEST_CODE && pendingMediaRequest != null) {
+            final PermissionRequest req = pendingMediaRequest;
+            pendingMediaRequest = null;
+            boolean audioGranted = false;
+            if (grantResults != null) {
+                for (int res : grantResults) {
+                    if (res == PackageManager.PERMISSION_GRANTED) {
+                        audioGranted = true;
+                        break;
+                    }
+                }
+            }
+            final boolean grantedFinal = audioGranted;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (grantedFinal) {
+                        req.grant(req.getResources());
+                    } else {
+                        req.deny();
+                    }
+                }
+            });
         }
     }
 
@@ -271,6 +321,10 @@ public class MainActivity extends Activity {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
         }
+        if (pendingMediaRequest != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            pendingMediaRequest.deny();
+            pendingMediaRequest = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -282,6 +336,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setTopBarColor(String hexColor, boolean lightIcons) {
             applyTopBarTheme(hexColor, lightIcons);
+        }
+
+        @JavascriptInterface
+        public void requestMicrophonePermission() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            requestPermissions(
+                                    new String[]{Manifest.permission.RECORD_AUDIO},
+                                    AUDIO_PERMISSION_REQUEST_CODE
+                            );
+                        }
+                    });
+                }
+            }
         }
     }
 }
