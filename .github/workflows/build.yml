@@ -26,6 +26,12 @@ jobs:
           BT_DIR="$SDK_ROOT/build-tools/$BT"
           mkdir -p build/gen build/obj build/dex
 
+          if [ ! -f "res/layout/activity_main.xml" ]; then
+            echo "ERROR: res/layout/activity_main.xml not found. Res files:"
+            find res -type f || true
+            exit 1
+          fi
+
           "$BT_DIR/aapt2" compile --dir res -o build/res.zip
           "$BT_DIR/aapt2" link -o build/unsigned.apk \
             -I "$SDK_JAR" \
@@ -36,19 +42,21 @@ jobs:
             --min-sdk-version 21 \
             --target-sdk-version 34
 
-          JAVA_SOURCES=$(find . -path "./build" -prune -o -name "*.java" ! -name "*.bak" -print)
-          echo "Java sources:"
-          echo "$JAVA_SOURCES"
+          mapfile -t GEN_SOURCES < <(find build/gen -name "*.java" ! -name "*.bak")
+          mapfile -t APP_SOURCES < <(find . -path "./build" -prune -o -name "*.java" ! -name "*.bak" -print)
+          JAVA_SOURCES=("${GEN_SOURCES[@]}" "${APP_SOURCES[@]}")
 
-          if ! echo "$JAVA_SOURCES" | grep -q "MainActivity\.java$"; then
+          printf '%s\n' "Java sources:" "${JAVA_SOURCES[@]}"
+          printf '%s\n' "${APP_SOURCES[@]}" | grep -q 'MainActivity\.java$' || {
             echo "ERROR: MainActivity.java not found."
             exit 1
-          fi
+          }
 
-          javac --release 11 -cp "$SDK_JAR" -d build/obj $JAVA_SOURCES
-
+          javac --release 11 -cp "$SDK_JAR" -d build/obj "${JAVA_SOURCES[@]}"
           find build/obj -name "MainActivity*.class" | grep -q .
-          "$BT_DIR/d8" --lib "$SDK_JAR" --min-api 21 --output build/dex $(find build/obj -name "*.class")
+
+          mapfile -t CLASS_FILES < <(find build/obj -name "*.class")
+          "$BT_DIR/d8" --lib "$SDK_JAR" --min-api 21 --output build/dex "${CLASS_FILES[@]}"
           ls -la build/dex
 
           (cd build/dex && zip -uj ../unsigned.apk classes*.dex)
