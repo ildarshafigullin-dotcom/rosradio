@@ -1,1 +1,1 @@
-
+name: Build RosRadio APK, on: [workflow_dispatch], шаги aapt2, javac, d8, zipalign, apksigner и upload-artifact@v4
