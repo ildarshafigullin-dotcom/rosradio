@@ -36,9 +36,24 @@ jobs:
             --min-sdk-version 21 \
             --target-sdk-version 34
 
-          JAVA_SOURCES=$(find build/gen src -name "*.java" ! -name "*.bak")
+          SEARCH_DIRS="build/gen"
+          for d in src java app/src app/java; do
+            if [ -d "$d" ]; then
+              SEARCH_DIRS="$SEARCH_DIRS $d"
+            fi
+          done
+
+          echo "Searching Java sources in: $SEARCH_DIRS"
+          JAVA_SOURCES=$(find $SEARCH_DIRS -name "*.java" ! -name "*.bak")
           echo "Java sources:"
           echo "$JAVA_SOURCES"
+
+          if ! echo "$JAVA_SOURCES" | grep -q "MainActivity\.java$"; then
+            echo "ERROR: MainActivity.java not found. Repo .java files:"
+            find . -maxdepth 6 -name "*.java" || true
+            exit 1
+          fi
+
           javac --release 11 -cp "$SDK_JAR" -d build/obj $JAVA_SOURCES
 
           find build/obj -name "MainActivity*.class" | grep -q .
