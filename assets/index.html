@@ -697,8 +697,13 @@
     let lockedIndex = 0, visualPos = 0, rafId = null, isPointerDown = false, activePointerId = null, startY = 0, lastY = 0, lastTime = 0, velocityPxPerMs = 0, totalMovedPx = 0;
 
     const audio = document.getElementById("audioPlayer");
+    const listenBtn = document.getElementById("listenBtn");
     const carouselViewport = document.getElementById("carouselViewport");
     const carouselTrack = document.getElementById("carouselTrack");
+
+    function updateListenButtonIcon() {
+      listenBtn.textContent = (playingStationId && !audio.paused) ? "⏸" : "▶";
+    }
 
     function saveStations() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stations)); } catch (_) {} }
     function saveFavorites() { try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds)); } catch (_) {} }
@@ -958,6 +963,7 @@
       playingStationId = id;
       document.getElementById("currentTitle").textContent = st.name;
       setStatus("Подключение...", "playing");
+      updateListenButtonIcon();
       let url = st.url;
       if (/\.m3u8?(\?|#|$)/i.test(url)) {
         try {
@@ -967,23 +973,49 @@
         } catch (_) {}
       }
       audio.src = url; applyVolume(currentVolume, false); audio.load();
-      audio.play().then(() => setStatus("В эфире", "playing")).catch(() => setStatus("Ошибка потока", "error"));
+      audio.play().then(() => {
+        setStatus("В эфире", "playing");
+        updateListenButtonIcon();
+      }).catch(() => {
+        setStatus("Ошибка потока", "error");
+        updateListenButtonIcon();
+      });
       renderCarousel();
     }
     function stopPlayback() {
       audio.pause(); audio.removeAttribute("src"); playingStationId = null;
       if (alarmTriggeredBySchedule) { alarmTriggeredBySchedule = false; alarmConfig.enabled = false; localStorage.setItem(ALARM_KEY, JSON.stringify(alarmConfig)); syncAlarmBadge(); }
-      setStatus("Остановлено"); renderCarousel();
+      setStatus("Остановлено");
+      updateListenButtonIcon();
+      renderCarousel();
     }
 
-    document.getElementById("listenBtn").addEventListener("click", () => {
+    audio.addEventListener("play", () => { updateListenButtonIcon(); renderCarousel(); });
+    audio.addEventListener("pause", () => { updateListenButtonIcon(); renderCarousel(); });
+    audio.addEventListener("ended", () => { updateListenButtonIcon(); renderCarousel(); });
+    audio.addEventListener("error", () => { updateListenButtonIcon(); renderCarousel(); });
+
+    listenBtn.addEventListener("click", () => {
       const c = getCenteredStation(); if (!c) return;
       if (playingStationId === c.id && !audio.paused) { audio.pause(); setStatus("Пауза"); }
       else playStation(c.id);
     });
     document.getElementById("stopBtn").addEventListener("click", stopPlayback);
-    document.getElementById("prevStationBtn").addEventListener("click", () => { lockedIndex--; animateCarousel(); });
-    document.getElementById("nextStationBtn").addEventListener("click", () => { lockedIndex++; animateCarousel(); });
+
+    function stepStationPlayback(delta) {
+      const list = getVisibleStations();
+      if (!list.length) return;
+      const baseIdx = playingStationId
+        ? list.findIndex((s) => s.id === playingStationId)
+        : mod(Math.round(lockedIndex), list.length);
+      const nextIdx = mod((baseIdx === -1 ? 0 : baseIdx) + delta, list.length);
+      lockedIndex = nextIdx;
+      animateCarousel();
+      playStation(list[nextIdx].id);
+    }
+
+    document.getElementById("prevStationBtn").addEventListener("click", () => stepStationPlayback(-1));
+    document.getElementById("nextStationBtn").addEventListener("click", () => stepStationPlayback(1));
     document.getElementById("allStationsBtn").addEventListener("click", () => { showFavoritesOnly = false; lockedIndex = visualPos = 0; renderCarousel(); });
     document.getElementById("favStationsBtn").addEventListener("click", () => { showFavoritesOnly = true; lockedIndex = visualPos = 0; renderCarousel(); });
     document.getElementById("extraBtn3").addEventListener("click", () => {
@@ -1023,7 +1055,8 @@
       document.getElementById("fixedCenterActions").classList.toggle("visible", Boolean(c));
       document.getElementById("fixedCenterLive").classList.toggle("visible", Boolean(c && playingStationId === c.id && !audio.paused));
       document.getElementById("fixedFavBtn").classList.toggle("active", Boolean(c && favoriteIds.includes(c.id)));
-      document.getElementById("listenBtn").disabled = !c;
+      listenBtn.disabled = !c;
+      updateListenButtonIcon();
       document.getElementById("prevStationBtn").disabled = list.length < 2;
       document.getElementById("nextStationBtn").disabled = list.length < 2;
       document.getElementById("stopBtn").disabled = !playingStationId && !alarmConfig.enabled;
