@@ -705,6 +705,46 @@
       listenBtn.textContent = (playingStationId && !audio.paused) ? "⏸" : "▶";
     }
 
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator)) return;
+      const st = stations.find((s) => s.id === playingStationId) || getCenteredStation();
+      if (st) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: st.name,
+            artist: "Радио",
+            album: "Прямой эфир"
+          });
+        } catch (_) {}
+      }
+      navigator.mediaSession.playbackState = playingStationId ? (audio.paused ? "paused" : "playing") : "none";
+    }
+
+    function initMediaSessionHandlers() {
+      if (!("mediaSession" in navigator)) return;
+      const bind = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+      };
+      bind("play", () => {
+        const target = stations.find((s) => s.id === playingStationId) || getCenteredStation();
+        if (target) {
+          if (playingStationId === target.id && audio.src) {
+            audio.play().catch(() => setStatus("Ошибка потока", "error"));
+          } else {
+            playStation(target.id);
+          }
+        }
+      });
+      bind("pause", () => {
+        audio.pause();
+        setStatus("Пауза");
+      });
+      bind("stop", () => stopPlayback());
+      bind("previoustrack", () => stepStationPlayback(-1));
+      bind("nexttrack", () => stepStationPlayback(1));
+    }
+    initMediaSessionHandlers();
+
     function saveStations() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stations)); } catch (_) {} }
     function saveFavorites() { try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteIds)); } catch (_) {} }
     function mod(n, m) { return ((n % m) + m) % m; }
@@ -868,21 +908,38 @@
         let lat, lon;
         let label = weatherCityName;
 
-        if (geolocationEnabled && navigator.geolocation) {
-          try {
-            const pos = await new Promise((resolve, reject) => {
-              navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: false,
-                timeout: 15000,
-                maximumAge: 600000
+        if (geolocationEnabled) {
+          if (!window.isSecureContext) {
+            setStatus("GPS требует HTTPS или localhost", "error");
+          } else if (navigator.geolocation) {
+            try {
+              const pos = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                  enableHighAccuracy: true,
+                  timeout: 15000,
+                  maximumAge: 300000
+                });
               });
-            });
-            lat = pos.coords.latitude;
-            lon = pos.coords.longitude;
-            label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-            setStatus(`GPS: ${label}`);
-          } catch (err) {
-            setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
+              lat = pos.coords.latitude;
+              lon = pos.coords.longitude;
+              label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+              try {
+                const rev = await fetch(
+                  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`
+                );
+                if (rev.ok) {
+                  const rj = await rev.json();
+                  if (rj.results && rj.results[0] && Math.abs(rj.results[0].latitude - lat) < 0.3 && Math.abs(rj.results[0].longitude - lon) < 0.3) {
+                    label = rj.results[0].name || label;
+                  }
+                }
+              } catch (_) {}
+              setStatus(`GPS: ${label}`);
+            } catch (err) {
+              setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
+            }
+          } else {
+            setStatus("GPS не поддерживается браузером", "error");
           }
         }
 
@@ -964,6 +1021,7 @@
       document.getElementById("currentTitle").textContent = st.name;
       setStatus("Подключение...", "playing");
       updateListenButtonIcon();
+      updateMediaSession();
       let url = st.url;
       if (/\.m3u8?(\?|#|$)/i.test(url)) {
         try {
@@ -976,9 +1034,11 @@
       audio.play().then(() => {
         setStatus("В эфире", "playing");
         updateListenButtonIcon();
+        updateMediaSession();
       }).catch(() => {
         setStatus("Ошибка потока", "error");
         updateListenButtonIcon();
+        updateMediaSession();
       });
       renderCarousel();
     }
@@ -987,13 +1047,14 @@
       if (alarmTriggeredBySchedule) { alarmTriggeredBySchedule = false; alarmConfig.enabled = false; localStorage.setItem(ALARM_KEY, JSON.stringify(alarmConfig)); syncAlarmBadge(); }
       setStatus("Остановлено");
       updateListenButtonIcon();
+      updateMediaSession();
       renderCarousel();
     }
 
-    audio.addEventListener("play", () => { updateListenButtonIcon(); renderCarousel(); });
-    audio.addEventListener("pause", () => { updateListenButtonIcon(); renderCarousel(); });
-    audio.addEventListener("ended", () => { updateListenButtonIcon(); renderCarousel(); });
-    audio.addEventListener("error", () => { updateListenButtonIcon(); renderCarousel(); });
+    audio.addEventListener("play", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
+    audio.addEventListener("pause", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
+    audio.addEventListener("ended", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
+    audio.addEventListener("error", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
 
     listenBtn.addEventListener("click", () => {
       const c = getCenteredStation(); if (!c) return;
