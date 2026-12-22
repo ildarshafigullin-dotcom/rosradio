@@ -233,7 +233,6 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 295px; max-height: 92dvh; overflow-y: auto; background: var(--modal-bg); border: 1px solid var(--accent-secondary); border-radius: 9px; padding: 10px; }
 
-    /* Полноэкранный прозрачный конструктор макета */
     .builder-backdrop { background: transparent !important; backdrop-filter: none !important; padding: 0 !important; }
     .builder-card {
       width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important;
@@ -400,7 +399,6 @@
     </div>
   </main>
 
-  <!-- Полноэкранный прозрачный конструктор с раздельными настройками -->
   <div id="builderModal" class="modal-backdrop builder-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card builder-card">
       <div class="builder-panel-box">
@@ -422,7 +420,7 @@
       </div>
 
       <div class="builder-panel-box">
-        <div class="field"><label>JSON пресетов</label><textarea id="builderJsonBox"></textarea></div>
+        <div class="field"><label>JSON пресета</label><textarea id="builderJsonBox"></textarea></div>
         <div class="form-actions">
           <button type="button" id="builderExportBtn" class="secondary small">Экспорт</button>
           <button type="button" id="builderImportBtn" class="secondary small">Применить JSON</button>
@@ -433,7 +431,6 @@
     </div>
   </div>
 
-  <!-- Ночной режим -->
   <div id="nightModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 class="modal-title">Ночной режим (AMOLED)</h2>
@@ -453,7 +450,6 @@
     </div>
   </div>
 
-  <!-- Будильник -->
   <div id="alarmModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 class="modal-title">Будильник</h2>
@@ -478,7 +474,6 @@
     </div>
   </div>
 
-  <!-- Добавление / JSON станций -->
   <div id="stationAddModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 class="modal-title">Добавить станцию</h2>
@@ -496,7 +491,6 @@
     </div>
   </div>
 
-  <!-- Редактирование станции -->
   <div id="stationEditModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 class="modal-title">Редактирование станции</h2>
@@ -512,7 +506,6 @@
     </div>
   </div>
 
-  <!-- Погода и пояс -->
   <div id="weatherModal" class="modal-backdrop">
     <div class="modal-card">
       <h2 class="modal-title">Город и часовой пояс</h2>
@@ -706,7 +699,6 @@
     applyColorTheme(currentColorTheme);
     document.getElementById("themeCycleBtn").addEventListener("click", () => applyColorTheme(COLOR_THEMES[(COLOR_THEMES.indexOf(currentColorTheme) + 1) % COLOR_THEMES.length]));
 
-    // Таймер сна
     function clearSleepTimer(restore = true) {
       sleepMinutesSelected = 0; sleepEndTimestamp = 0;
       if (sleepIntervalId) { clearInterval(sleepIntervalId); sleepIntervalId = null; }
@@ -733,7 +725,6 @@
       setStatus(`Таймер сна: ${next} мин`);
     });
 
-    // WakeLock
     document.getElementById("wakeLockBtn").addEventListener("click", async () => {
       if (keepScreenAwakeWanted) {
         keepScreenAwakeWanted = false;
@@ -750,7 +741,6 @@
       }
     });
 
-    // Ночной режим
     let nightConfig = (() => { try { return { forceOn: false, scheduleEnabled: true, startTime: "22:00", endTime: "07:00", brightness: 72, ...JSON.parse(localStorage.getItem(NIGHT_KEY)) }; } catch (_) { return { forceOn: false, scheduleEnabled: true, startTime: "22:00", endTime: "07:00", brightness: 72 }; } })();
     function evaluateNightMode(hm) {
       const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
@@ -786,7 +776,6 @@
       updateClock();
     });
 
-    // Будильник
     let alarmConfig = (() => { try { return { enabled: false, time: "07:00", days: [1,2,3,4,5,6,0], stationId: "", lastTriggered: "", ...JSON.parse(localStorage.getItem(ALARM_KEY)) }; } catch (_) { return { enabled: false, time: "07:00", days: [1,2,3,4,5,6,0], stationId: "", lastTriggered: "" }; } })();
     let draftDays = [...alarmConfig.days];
     function syncAlarmBadge() {
@@ -818,7 +807,6 @@
       syncAlarmBadge(); document.getElementById("alarmModal").classList.remove("open");
     });
 
-    // Часы + погода + исправленная геолокация
     let selectedTimezone = localStorage.getItem(TIMEZONE_KEY) || "local";
     let geolocationEnabled = localStorage.getItem(GEOLOCATION_ENABLED_KEY) === "true";
     let weatherCityName = localStorage.getItem(WEATHER_CITY_KEY) || "Вильнюс";
@@ -852,21 +840,6 @@
     }
     updateClock(); setInterval(updateClock, 1000);
 
-    function getCurrentPositionSafe() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) { reject(new Error("Geolocation unavailable")); return; }
-        navigator.geolocation.getCurrentPosition(
-          resolve,
-          () => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, {
-              enableHighAccuracy: false, timeout: 12000, maximumAge: 600000
-            });
-          },
-          { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
-        );
-      });
-    }
-
     async function reverseGeocodeCity(lat, lon, fallback) {
       try {
         const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ru`);
@@ -881,27 +854,46 @@
     const WX_CODES = { 0:["☀️","Ясно"], 1:["🌤️","Малооблачно"], 2:["⛅","Переменная облачность"], 3:["☁️","Пасмурно"], 45:["🌫️","Туман"], 61:["🌧️","Дождь"], 71:["🌨️","Снег"], 95:["⛈️","Гроза"] };
     async function fetchWeather() {
       try {
-        let lat, lon, label = weatherCityName;
-        if (geolocationEnabled) {
+        let lat, lon;
+        let label = weatherCityName;
+
+        if (geolocationEnabled && navigator.geolocation) {
           try {
-            const pos = await getCurrentPositionSafe();
+            const pos = await new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: false,
+                timeout: 15000,
+                maximumAge: 600000
+              });
+            });
             lat = pos.coords.latitude;
             lon = pos.coords.longitude;
-            label = await reverseGeocodeCity(lat, lon, weatherCityName);
-          } catch (geoErr) {
-            setStatus("Геолокация недоступна — по городу", "error");
-            const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`)).json();
-            if (!g.results || !g.results.length) return;
-            lat = g.results[0].latitude; lon = g.results[0].longitude; label = g.results[0].name || weatherCityName;
+            setStatus(`GPS: ${lat.toFixed(2)}, ${lon.toFixed(2)}`);
+          } catch (err) {
+            setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
           }
-        } else {
-          const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`)).json();
-          if (!g.results || !g.results.length) return;
-          lat = g.results[0].latitude; lon = g.results[0].longitude; label = g.results[0].name || weatherCityName;
         }
+
+        if (typeof lat !== "number" || typeof lon !== "number") {
+          const gRes = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`
+          );
+          const g = await gRes.json();
+          if (!g.results || !g.results.length) return;
+          lat = g.results[0].latitude;
+          lon = g.results[0].longitude;
+          label = g.results[0].name || weatherCityName;
+        }
+
         document.getElementById("weatherCity").textContent = label;
-        const wx = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&hourly=visibility&wind_speed_unit=ms&timezone=auto`)).json();
-        const cur = wx.current || {}, [ic, desc] = WX_CODES[cur.weather_code] || ["🌡️", "Погода"];
+
+        const wxRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&hourly=visibility&wind_speed_unit=ms&timezone=auto`
+        );
+        const wx = await wxRes.json();
+        const cur = wx.current || {};
+        const [ic, desc] = WX_CODES[cur.weather_code] || ["🌡️", "Погода"];
+
         document.getElementById("weatherIcon").textContent = ic;
         document.getElementById("weatherTemp").innerHTML = `${Math.round(cur.temperature_2m)}<sup>&deg;C</sup>`;
         document.getElementById("weatherCondition").textContent = desc;
@@ -915,6 +907,12 @@
         document.getElementById("metricPressure").textContent = `${Math.round(cur.surface_pressure * 0.750062)} мм`;
         const vis = wx.hourly && wx.hourly.visibility && wx.hourly.visibility[0];
         document.getElementById("metricVisibility").textContent = typeof vis === "number" ? `${Math.max(1, Math.round(vis / 1000))} км` : "--";
+
+        if (geolocationEnabled && label === weatherCityName) {
+          reverseGeocodeCity(lat, lon, weatherCityName).then((city) => {
+            if (city) document.getElementById("weatherCity").textContent = city;
+          });
+        }
       } catch (_) {
         setStatus("Ошибка обновления погоды", "error");
       }
@@ -940,7 +938,6 @@
       updateClock(); fetchWeather();
     });
 
-    // Громкость и воспроизведение
     let currentVolume = Number(localStorage.getItem(VOLUME_KEY) ?? 0.8);
     function applyVolume(val, persist = true) {
       currentVolume = Math.max(0, Math.min(1, Number(val)));
@@ -994,7 +991,6 @@
       if (idx !== -1) { lockedIndex = idx; animateCarousel(); }
     });
 
-    // Карусель
     function syncCarouselRowMetrics() {
       const px = carouselViewport.clientHeight > 0 ? carouselViewport.clientHeight / 5 : getActivePreset().rowHeight;
       document.documentElement.style.setProperty("--carousel-row-px", `${px}px`);
