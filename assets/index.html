@@ -915,25 +915,14 @@
             try {
               const pos = await new Promise((resolve, reject) => {
                 navigator.geolocation.getCurrentPosition(resolve, reject, {
-                  enableHighAccuracy: true,
-                  timeout: 15000,
-                  maximumAge: 300000
+                  enableHighAccuracy: false,
+                  timeout: 8000,
+                  maximumAge: 1800000
                 });
               });
               lat = pos.coords.latitude;
               lon = pos.coords.longitude;
               label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-              try {
-                const rev = await fetch(
-                  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`
-                );
-                if (rev.ok) {
-                  const rj = await rev.json();
-                  if (rj.results && rj.results[0] && Math.abs(rj.results[0].latitude - lat) < 0.3 && Math.abs(rj.results[0].longitude - lon) < 0.3) {
-                    label = rj.results[0].name || label;
-                  }
-                }
-              } catch (_) {}
               setStatus(`GPS: ${label}`);
             } catch (err) {
               setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
@@ -1217,21 +1206,90 @@
       saveStations(); document.getElementById("stationEditModal").classList.remove("open"); renderCarousel();
     });
 
+    let eqPeaks = [];
+
     function resizeAllEqCanvases() {
       if (isNightActive) return;
       const wrap = isPortraitMode() ? document.getElementById("acidEqWrapper") : document.getElementById("graphicEq");
       const cv = isPortraitMode() ? document.getElementById("acidEqCanvas") : document.getElementById("landscapeEqCanvas");
       if (!wrap || !cv) return;
+
       const r = wrap.getBoundingClientRect();
-      cv.width = Math.max(10, r.width - 8); cv.height = Math.max(10, r.height - 6);
-      const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
-      const active = playingStationId && !audio.paused;
-      const cols = isPortraitMode() ? 20 : 28;
-      for (let i = 0; i < cols; i++) {
-        const h = active ? (0.2 + Math.abs(Math.sin(performance.now() * 0.006 + i)) * 0.8) * cv.height : 4;
-        ctx.fillStyle = i % 3 === 0 ? "#00f5d4" : "#38bdf8";
-        ctx.fillRect(i * (cv.width / cols), cv.height - h, Math.max(2, cv.width / (cols * 1.25)), h);
+      cv.width = Math.max(10, Math.floor(r.width - 8));
+      cv.height = Math.max(10, Math.floor(r.height - 6));
+
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      const active = Boolean(playingStationId && !audio.paused);
+      const cols = isPortraitMode() ? 18 : 16;
+      const palette = [
+        "#2563eb", "#4f46e5", "#7c3aed", "#db2777", "#ef4444",
+        "#f97316", "#fb923c", "#facc15", "#a3e635", "#22c55e",
+        "#4ade80", "#84cc16", "#eab308", "#f59e0b", "#ec4899",
+        "#a855f7", "#38bdf8", "#06b6d4"
+      ];
+
+      if (eqPeaks.length !== cols) {
+        eqPeaks = Array.from({ length: cols }, () => 0.15);
       }
+
+      const baselineY = isPortraitMode() ? Math.floor(cv.height * 0.72) : cv.height - 3;
+      const barAreaH = Math.max(8, baselineY - 6);
+      const reflH = Math.max(0, cv.height - baselineY - 2);
+      const gap = Math.max(2, Math.floor(cv.width / (cols * 6)));
+      const colW = Math.max(3, (cv.width - gap * (cols - 1)) / cols);
+      const segH = 4;
+      const segGap = 1.5;
+      const t = performance.now() * 0.006;
+
+      for (let i = 0; i < cols; i++) {
+        const norm = i / Math.max(1, cols - 1);
+        const envelope = 0.45 + 0.55 * Math.sin(norm * Math.PI);
+        const wave = 0.5 + 0.5 * Math.sin(t * (1.1 + (i % 5) * 0.22) + i * 0.75);
+        const level = active ? Math.min(1, (0.14 + wave * 0.82) * envelope) : 0.08;
+        const barH = Math.max(segH, level * barAreaH);
+
+        if (level >= eqPeaks[i]) {
+          eqPeaks[i] = level;
+        } else {
+          eqPeaks[i] = Math.max(0.06, eqPeaks[i] - (active ? 0.014 : 0.005));
+        }
+
+        const x = i * (colW + gap);
+        const color = palette[i % palette.length];
+        const segCount = Math.max(1, Math.floor(barH / (segH + segGap)));
+
+        for (let s = 0; s < segCount; s++) {
+          const y = baselineY - (s + 1) * (segH + segGap);
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, colW, segH);
+        }
+
+        const peakY = Math.max(2, baselineY - eqPeaks[i] * barAreaH - 3);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 0.5, peakY, Math.max(2, colW - 1), 2.5);
+        ctx.globalAlpha = 1;
+
+        if (reflH > 2) {
+          const grad = ctx.createLinearGradient(0, baselineY + 2, 0, cv.height);
+          grad.addColorStop(0, color);
+          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.globalAlpha = active ? 0.35 : 0.14;
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, baselineY + 2, colW, Math.min(reflH, barH * 0.65));
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      const lineGrad = ctx.createLinearGradient(0, baselineY, cv.width, baselineY);
+      lineGrad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+      lineGrad.addColorStop(0.5, "#ffffff");
+      lineGrad.addColorStop(1, "rgba(168, 85, 247, 0.25)");
+      ctx.fillStyle = lineGrad;
+      ctx.fillRect(0, baselineY - 1, cv.width, 2);
     }
     setInterval(resizeAllEqCanvases, 90);
 
