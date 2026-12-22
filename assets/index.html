@@ -840,17 +840,6 @@
     }
     updateClock(); setInterval(updateClock, 1000);
 
-    async function reverseGeocodeCity(lat, lon, fallback) {
-      try {
-        const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ru`);
-        if (!res.ok) return fallback;
-        const data = await res.json();
-        return data.city || data.locality || fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
     const WX_CODES = { 0:["☀️","Ясно"], 1:["🌤️","Малооблачно"], 2:["⛅","Переменная облачность"], 3:["☁️","Пасмурно"], 45:["🌫️","Туман"], 61:["🌧️","Дождь"], 71:["🌨️","Снег"], 95:["⛈️","Гроза"] };
     async function fetchWeather() {
       try {
@@ -868,7 +857,8 @@
             });
             lat = pos.coords.latitude;
             lon = pos.coords.longitude;
-            setStatus(`GPS: ${lat.toFixed(2)}, ${lon.toFixed(2)}`);
+            label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+            setStatus(`GPS: ${label}`);
           } catch (err) {
             setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
           }
@@ -907,12 +897,6 @@
         document.getElementById("metricPressure").textContent = `${Math.round(cur.surface_pressure * 0.750062)} мм`;
         const vis = wx.hourly && wx.hourly.visibility && wx.hourly.visibility[0];
         document.getElementById("metricVisibility").textContent = typeof vis === "number" ? `${Math.max(1, Math.round(vis / 1000))} км` : "--";
-
-        if (geolocationEnabled && label === weatherCityName) {
-          reverseGeocodeCity(lat, lon, weatherCityName).then((city) => {
-            if (city) document.getElementById("weatherCity").textContent = city;
-          });
-        }
       } catch (_) {
         setStatus("Ошибка обновления погоды", "error");
       }
