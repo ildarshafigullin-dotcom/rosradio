@@ -57,8 +57,10 @@
       --playback-font-size: 1.82rem;
       --volume-width: 85%;
       --acid-eq-height: 2cm;
+      --landscape-eq-height: 30px;
       --bottom-btn-height: 0.75cm;
       --app-gap: 6px;
+      --card-pad: 8px;
       --ui-scale: 1;
     }
 
@@ -125,19 +127,29 @@
     }
     body.night-mode .app { filter: brightness(var(--night-brightness)); }
     body.night-mode .acid-eq-wrapper, body.night-mode .graphic-eq { display: none !important; }
+    body.night-mode .alarm-day-btn { background: #000000; color: #94a3b8; border-color: #6474b8; }
+    body.night-mode .alarm-day-btn.active {
+      background: #ffffff; color: #000000; border-color: #ffffff;
+      box-shadow: 0 0 0 1px #ffffff inset; font-weight: 900;
+    }
+    body.night-mode .builder-backdrop { background: rgba(0, 0, 0, 0.14) !important; }
+    body.night-mode .builder-card { background: rgba(0, 0, 0, 0.24) !important; border-color: #ffffff !important; }
+    body.night-mode .builder-panel-box { background: rgba(0, 0, 0, 0.34); border-color: rgba(255, 255, 255, 0.65); }
+    body.night-mode .builder-field { background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.35); }
 
     .app { width: 100%; max-width: 340px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--app-gap); }
     .app > * { width: 100%; min-width: 0; }
 
     .wx-clock-card {
       position: relative; background: linear-gradient(180deg, var(--card-bg) 0%, var(--card-bg-bottom) 100%);
-      border: 1px solid var(--border); border-radius: 9px; padding: 6px 8px;
+      border: 1px solid var(--border); border-radius: 9px; padding: calc(var(--card-pad) - 2px) var(--card-pad);
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
     }
     .wx-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .wx-top-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
     .wx-city-label { font-size: var(--current-temp-size); font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wx-top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .wx-temp-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
     .wx-temp-hero-group { display: flex; align-items: center; gap: 5px; }
     .wx-temp-main { font-family: var(--font-clock); font-size: var(--current-temp-size); font-weight: 700; line-height: 1; white-space: nowrap; }
     .wx-temp-main sup { font-size: 0.48em; vertical-align: top; }
@@ -145,6 +157,7 @@
     .wx-condition { font-size: var(--date-size); font-weight: 600; line-height: 1.15; color: var(--muted); max-width: 102px; }
     .wx-sub-minmax { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
     .wx-sub-group { display: inline-flex; align-items: baseline; gap: 2.5px; }
+    .wx-minmax-group { display: inline-flex; align-items: baseline; gap: 2.5px; }
     .wx-text-label { font-size: var(--date-size); font-weight: 600; color: var(--muted); white-space: nowrap; }
     .wx-num-value { font-size: var(--station-font-size); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .wx-clock-center { display: flex; flex-direction: column; align-items: center; padding: 2px 0 3px; }
@@ -159,16 +172,20 @@
     .wx-compass-ring { padding: 3px; border-radius: 7px; border: 1px solid var(--accent-secondary); background: var(--field-bg); display: flex; flex-direction: column; align-items: center; }
     .wx-compass-pointer { font-size: 9px; color: var(--danger); transition: transform 0.25s ease; }
 
-    .settings-btn, .night-icon-btn, .alarm-icon-btn, .icon-tab-btn {
+    .settings-btn, .night-icon-btn, .alarm-icon-btn {
       width: 20px; height: 20px; border-radius: 5px; background: var(--btn-sec-bg); border: 1px solid var(--accent-secondary);
       color: var(--btn-sec-text); padding: 0; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .icon-tab-btn {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--btn-sec-bg); border: 1px solid var(--accent-secondary);
+      color: var(--btn-sec-text); padding: 0; display: grid; place-items: center; flex-shrink: 0; font-size: 15px; line-height: 1;
     }
     .night-icon-btn, .alarm-icon-btn { width: 18px; height: 18px; }
     .night-icon-btn.active, .alarm-icon-btn.active, .icon-tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-secondary); }
     .alarm-active-badge { display: none; align-items: center; gap: 2px; padding: 1px 4.5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--accent-secondary); color: var(--accent); font-size: 0.48rem; font-weight: 700; }
     .alarm-active-badge.visible { display: inline-flex; }
 
-    .panel { background: var(--surface); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 9px; padding: 8px; }
+    .panel { background: var(--surface); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 9px; padding: var(--card-pad); }
     .radio-unified-panel { display: flex; flex-direction: column; gap: 7px; min-height: 205px; justify-content: space-between; }
     .now-playing { display: flex; flex-direction: column; justify-content: space-between; gap: 7px; flex: 1; }
     .now-playing-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -178,7 +195,7 @@
     .status-line.playing { color: var(--accent); font-weight: 600; }
     .status-line.error { color: var(--danger); }
 
-    .graphic-eq { display: none; width: 111px; height: 37px; padding: 3px 4px; border-radius: 5px; background: rgba(6, 11, 25, 0.88); border: 1px solid var(--accent-secondary); overflow: hidden; }
+    .graphic-eq { display: none; width: 111px; height: var(--landscape-eq-height); padding: 3px 4px; border-radius: 5px; background: rgba(6, 11, 25, 0.88); border: 1px solid var(--accent-secondary); overflow: hidden; }
     .landscape-eq-canvas, .acid-eq-canvas { width: 100%; height: 100%; display: block; }
     .acid-eq-wrapper { width: 100%; height: var(--acid-eq-height); padding: 4px 6px; border-radius: 9px; background: rgba(6, 11, 25, 0.88); border: 1px solid var(--border); overflow: hidden; flex-shrink: 0; }
 
@@ -208,23 +225,23 @@
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 1px solid var(--accent-secondary); margin-top: -4px; }
 
     .list-section { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; }
-    .list-top-bar { position: relative; z-index: 12; display: flex; justify-content: flex-end; gap: 4px; margin-top: 6px; }
+    .list-top-bar { position: relative; z-index: 12; display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
     .search-overlay { display: none; position: absolute; top: 0; left: 2px; right: 2px; height: calc(var(--carousel-row-px) * 2); z-index: 8; align-items: center; pointer-events: none; }
     .search-overlay.open { display: flex; }
     .search-overlay input[type="text"] { pointer-events: auto; width: 100%; height: var(--carousel-row-px); padding: 0 9px; border-radius: 6px; border: 1px solid var(--frame-border); background: var(--modal-bg); color: var(--text); font-size: var(--station-font-size); font-weight: 800; }
 
     .carousel-viewport { position: relative; height: calc(var(--carousel-row-px) * var(--visible-rows)); overflow: hidden; touch-action: none; cursor: grab; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%); }
     .center-frame { position: absolute; left: 2px; right: 2px; top: 0; transform: translate3d(0, calc(var(--carousel-row-px) * var(--center-row-idx)), 0); height: var(--carousel-row-px); border-radius: 6px; border: 1px solid var(--frame-border); background: var(--frame-bg); pointer-events: none; z-index: 2; }
-    .fixed-center-actions { position: absolute; right: 6px; top: 0; transform: translate3d(0, calc(var(--carousel-row-px) * var(--center-row-idx)), 0); height: var(--carousel-row-px); display: none; align-items: center; gap: 3px; z-index: 6; }
+    .fixed-center-actions { position: absolute; right: 6px; top: 0; transform: translate3d(0, calc(var(--carousel-row-px) * var(--center-row-idx)), 0); height: var(--carousel-row-px); display: none; align-items: center; gap: 4px; z-index: 6; }
     .fixed-center-actions.visible { display: inline-flex; }
-    .fixed-center-live { font-size: 0.48rem; font-weight: 800; color: var(--accent-secondary); text-transform: uppercase; opacity: 0; }
+    .fixed-center-live { font-size: 0.54rem; font-weight: 800; color: var(--accent-secondary); text-transform: uppercase; opacity: 0; }
     .fixed-center-live.visible { opacity: 1; }
     .carousel-track { position: relative; width: 100%; height: 100%; z-index: 1; }
-    .carousel-row { position: absolute; left: 0; right: 0; top: 0; height: var(--carousel-row-px); padding: 0 74px 0 12px; display: flex; align-items: center; gap: 6px; }
+    .carousel-row { position: absolute; left: 0; right: 0; top: 0; height: var(--carousel-row-px); padding: 0 92px 0 12px; display: flex; align-items: center; gap: 6px; }
     .carousel-row-num { font-family: var(--font-clock); font-size: 0.92rem; font-weight: 700; line-height: 1; min-width: 24px; opacity: 0.78; }
     .carousel-row.centered .carousel-row-num { font-size: var(--station-font-size); font-weight: 800; opacity: 1; }
     .carousel-row-name { font-size: var(--station-font-size); font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-    .carousel-row-fav-btn, .carousel-row-edit-btn { width: 16px; height: 16px; border-radius: 4px; padding: 0; background: var(--field-bg); color: var(--muted); border: 1px solid var(--accent-secondary); }
+    .carousel-row-fav-btn, .carousel-row-edit-btn { width: 24px; height: 24px; border-radius: 5px; padding: 0; background: var(--field-bg); color: var(--muted); border: 1px solid var(--accent-secondary); font-size: 13px; line-height: 1; }
     .carousel-row-fav-btn.active { background: var(--accent); color: var(--accent-ink); }
     .carousel-empty-overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 0.6rem; color: var(--muted-soft); z-index: 4; }
     .carousel-empty-overlay.visible { display: flex; }
@@ -233,39 +250,43 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 295px; max-height: 92dvh; overflow-y: auto; background: var(--modal-bg); border: 1px solid var(--accent-secondary); border-radius: 9px; padding: 10px; }
 
-    .builder-backdrop { background: transparent !important; backdrop-filter: none !important; padding: 0 !important; }
+    .builder-backdrop { background: rgba(4, 8, 18, 0.14) !important; backdrop-filter: none !important; padding: 6px !important; }
     .builder-card {
-      width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important;
-      border-radius: 0 !important; border: none !important;
-      background: rgba(11, 17, 32, 0.24) !important;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      width: min(98vw, 840px) !important; height: auto !important; max-width: none !important; max-height: none !important;
+      border-radius: 12px !important; border: 1px solid rgba(129, 140, 248, 0.65) !important;
+      background: rgba(11, 17, 32, 0.22) !important;
+      display: flex; flex-direction: column; gap: 0;
+      padding: 8px 10px;
+      overflow: visible !important;
     }
+    .builder-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .builder-title { margin: 0; font-size: 0.82rem; font-weight: 800; color: var(--text); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
     .builder-panel-box {
-      background: rgba(15, 23, 42, 0.56);
-      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(148, 163, 184, 0.48);
       border-radius: 10px;
-      padding: 10px;
-      backdrop-filter: blur(2px);
+      padding: 9px 11px;
+      backdrop-filter: none;
     }
-    .builder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+    .builder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; }
+    .builder-field { gap: 2px; padding: 4px 6px; border-radius: 6px; background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(129, 140, 248, 0.32); }
+    .builder-field input[type="range"] { height: 18px; margin-top: 0; }
     .builder-field[data-hidden="1"] { display: none; }
+    .builder-footer-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .builder-footer-actions button { padding: 5px 14px; font-size: 0.65rem; }
 
     .modal-title { margin: 0 0 3px; font-size: 0.72rem; font-weight: 700; }
-    .modal-desc { margin: 0 0 7px; font-size: 0.54rem; color: var(--muted); line-height: 1.4; }
     .add-form { display: flex; flex-direction: column; gap: 5px; }
     .field { display: flex; flex-direction: column; gap: 2px; }
-    .field label, .builder-row-head { font-size: 0.52rem; color: var(--muted-soft); display: flex; justify-content: space-between; }
+    .field label, .builder-row-head { font-size: 0.56rem; color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); display: flex; justify-content: space-between; gap: 6px; }
     .builder-val { font-family: var(--font-clock); color: var(--text); font-weight: 700; }
-    .preset-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
-    .preset-tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-secondary); }
     input[type="text"], input[type="url"], input[type="time"], textarea, select { width: 100%; background: var(--field-bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4.5px 6px; font-family: var(--font-sans); font-size: 0.58rem; }
-    textarea { min-height: 58px; font-family: monospace; font-size: 0.48rem; resize: vertical; }
+    textarea { min-height: 54px; font-family: monospace; font-size: 0.48rem; resize: vertical; }
     .form-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
     .alarm-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 6px; border-radius: 5px; background: var(--field-bg); border: 1px solid var(--border); font-size: 0.56rem; }
     .alarm-days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-    .alarm-day-btn { height: 20px; padding: 0; font-size: 0.52rem; background: var(--field-bg); color: var(--muted); border-color: var(--border); }
-    .alarm-day-btn.active { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-border); }
+    .alarm-day-btn { height: 22px; padding: 0; font-size: 0.52rem; background: var(--field-bg); color: var(--muted); border-color: var(--border); }
+    .alarm-day-btn.active { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-border); font-weight: 900; }
     .hint { margin-top: 6px; padding: 5px; border-radius: 5px; background: var(--field-bg); border: 1px solid var(--border); font-size: 0.5rem; color: var(--muted-soft); }
     .hint a { color: var(--accent); }
 
@@ -283,19 +304,22 @@
       .wx-top-row { display: contents; }
       .wx-top-left { grid-column: 1; grid-row: 1; }
       .wx-clock-center { grid-column: 2; grid-row: 1; padding: 0; }
-      .wx-top-right { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+      .wx-top-right { grid-column: 3; grid-row: 1; justify-content: flex-end; align-items: flex-start; }
       .wx-sub-minmax { display: contents; }
+      .wx-sub-group { grid-column: 1; grid-row: 2; }
+      .wx-minmax-group { grid-column: 3; grid-row: 2; justify-content: flex-end; }
       .clock-date { grid-column: 2; grid-row: 2; border: none; padding: 0 8px; }
       .wx-metrics-strip { grid-column: 1 / -1; grid-row: 3; }
-      .panel { padding: 6px 10px; flex: 1 1 0; min-height: 0; overflow: hidden; }
+      .panel { padding: calc(var(--card-pad) - 2px) calc(var(--card-pad) + 2px); flex: 1 1 0; min-height: 0; overflow: hidden; }
       .radio-unified-panel { display: grid; grid-template-columns: minmax(235px, 1.18fr) minmax(185px, 0.82fr); gap: 10px; height: 100%; min-height: 0; }
       .now-playing { height: 100%; min-height: 0; }
       .now-playing-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .station-meta { grid-column: 1 / 3; text-align: left; }
-      .graphic-eq { grid-column: 3 / 5; display: flex; width: 100%; height: 30px; }
+      .graphic-eq { grid-column: 3 / 5; display: flex; width: 100%; height: var(--landscape-eq-height); }
       .list-section { height: 100%; min-height: 0; overflow: hidden; }
-      .carousel-viewport { flex: 1 1 0; min-height: 0; }
-      .builder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .carousel-viewport { flex: 0 0 calc(var(--carousel-row-px) * var(--visible-rows)); min-height: 0; }
+      .builder-card { width: min(96vw, 900px) !important; max-height: none !important; overflow: visible !important; }
+      .builder-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px 7px; }
     }
   </style>
 </head>
@@ -308,16 +332,18 @@
           <button id="openSettingsBtn" class="settings-btn" type="button" title="Настройки города и часового пояса">⚙</button>
         </div>
         <div class="wx-top-right">
-          <div class="wx-temp-hero-group">
-            <div class="wx-temp-main" id="weatherTemp">--<sup>&deg;C</sup></div>
-            <div class="wx-hero-icon" id="weatherIcon">⛅</div>
+          <div class="wx-temp-stack">
+            <div class="wx-temp-hero-group">
+              <div class="wx-temp-main" id="weatherTemp">--<sup>&deg;C</sup></div>
+              <div class="wx-hero-icon" id="weatherIcon">⛅</div>
+            </div>
+            <div class="wx-minmax-group"><span class="wx-text-label">Мин</span><span class="wx-num-value" id="weatherMin">--°</span><span class="wx-text-label">| Макс</span><span class="wx-num-value" id="weatherMax">--°</span></div>
           </div>
           <div class="wx-condition" id="weatherCondition">Переменная облачность</div>
         </div>
       </div>
       <div class="wx-sub-minmax">
         <div class="wx-sub-group"><span class="wx-text-label">ощущ.</span><span class="wx-num-value" id="weatherFeels">--°</span></div>
-        <div class="wx-sub-group"><span class="wx-text-label">Мин</span><span class="wx-num-value" id="weatherMin">--°</span><span class="wx-text-label">| Макс</span><span class="wx-num-value" id="weatherMax">--°</span></div>
       </div>
       <div class="wx-clock-center">
         <div class="clock-time-row">
@@ -402,30 +428,29 @@
   <div id="builderModal" class="modal-backdrop builder-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card builder-card">
       <div class="builder-panel-box">
-        <div class="preset-switch">
-          <button type="button" class="secondary small preset-tab active" data-preset="portrait">Портрет</button>
-          <button type="button" class="secondary small preset-tab" data-preset="landscape">Ландшафт</button>
+        <div class="builder-header">
+          <h2 class="builder-title" id="builderTitle">Макет: Портрет</h2>
         </div>
-        <div class="builder-grid" id="builderControls">
+        <div class="builder-grid" id="builderControls" style="margin-top: 8px;">
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Погода / город</span><span class="builder-val" data-out="tempSize">29px</span></div><input type="range" min="16" max="44" step="1" data-key="tempSize" data-unit="px" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Часы</span><span class="builder-val" data-out="clockSize">37px</span></div><input type="range" min="20" max="56" step="1" data-key="clockSize" data-unit="px" /></div>
+          <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Дата / условие</span><span class="builder-val" data-out="dateSize">11px</span></div><input type="range" min="8" max="18" step="1" data-key="dateSize" data-unit="px" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Название станции</span><span class="builder-val" data-out="titleSize">27px</span></div><input type="range" min="14" max="38" step="1" data-key="titleSize" data-unit="px" /></div>
+          <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Шрифт карусели</span><span class="builder-val" data-out="stationFont">1.22rem</span></div><input type="range" min="0.9" max="1.9" step="0.05" data-key="stationFont" data-unit="rem" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Кнопки (высота)</span><span class="builder-val" data-out="pbHeight">38px</span></div><input type="range" min="28" max="64" step="2" data-key="pbHeight" data-unit="px" /></div>
+          <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Иконки плеера</span><span class="builder-val" data-out="pbFont">1.82rem</span></div><input type="range" min="1.2" max="2.6" step="0.06" data-key="pbFont" data-unit="rem" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Громкость (ширина)</span><span class="builder-val" data-out="volWidth">85%</span></div><input type="range" min="50" max="100" step="1" data-key="volWidth" data-unit="%" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Строка карусели</span><span class="builder-val" data-out="rowHeight">29px</span></div><input type="range" min="22" max="46" step="1" data-key="rowHeight" data-unit="px" /></div>
           <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Нижние кнопки</span><span class="builder-val" data-out="botBtnHeight">0.75cm</span></div><input type="range" min="0.55" max="1.35" step="0.05" data-key="botBtnHeight" data-unit="cm" /></div>
+          <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Зазор блоков</span><span class="builder-val" data-out="appGap">6px</span></div><input type="range" min="2" max="16" step="1" data-key="appGap" data-unit="px" /></div>
+          <div class="field builder-field" data-orient="both"><div class="builder-row-head"><span>Отступы карточек</span><span class="builder-val" data-out="cardPad">8px</span></div><input type="range" min="4" max="16" step="1" data-key="cardPad" data-unit="px" /></div>
           <div class="field builder-field" data-orient="portrait"><div class="builder-row-head"><span>Эквалайзер (портрет)</span><span class="builder-val" data-out="eqHeight">2cm</span></div><input type="range" min="1.0" max="4.5" step="0.2" data-key="eqHeight" data-unit="cm" /></div>
+          <div class="field builder-field" data-orient="landscape"><div class="builder-row-head"><span>Эквалайзер (ландшафт)</span><span class="builder-val" data-out="landscapeEqHeight">30px</span></div><input type="range" min="18" max="60" step="2" data-key="landscapeEqHeight" data-unit="px" /></div>
           <div class="field builder-field" data-orient="landscape"><div class="builder-row-head"><span>База ландшафта</span><span class="builder-val" data-out="landscapeBaseW">640px</span></div><input type="range" min="480" max="960" step="20" data-key="landscapeBaseW" data-unit="px" /></div>
         </div>
-      </div>
-
-      <div class="builder-panel-box">
-        <div class="field"><label>JSON пресета</label><textarea id="builderJsonBox"></textarea></div>
-        <div class="form-actions">
-          <button type="button" id="builderExportBtn" class="secondary small">Экспорт</button>
-          <button type="button" id="builderImportBtn" class="secondary small">Применить JSON</button>
-          <button type="button" id="builderResetBtn" class="danger small">Сброс</button>
-          <button type="button" id="closeBuilderBtn" class="small">Готово</button>
+        <div class="builder-footer-actions">
+          <button type="button" id="builderResetBtn" class="danger">Сброс</button>
+          <button type="button" id="closeBuilderBtn">Готово</button>
         </div>
       </div>
     </div>
@@ -548,12 +573,14 @@
     const MAX_SWIPE_STEPS = 5;
 
     const DEFAULT_PRESET_PORTRAIT = {
-      tempSize: 29, clockSize: 37, titleSize: 27, pbHeight: 38,
-      volWidth: 85, rowHeight: 29, eqHeight: 2.0, botBtnHeight: 0.75, landscapeBaseW: 640
+      tempSize: 29, clockSize: 37, dateSize: 11, titleSize: 27, stationFont: 1.22,
+      pbHeight: 38, pbFont: 1.82, volWidth: 85, rowHeight: 29, botBtnHeight: 0.75,
+      appGap: 6, cardPad: 8, eqHeight: 2.0, landscapeEqHeight: 30, landscapeBaseW: 640
     };
     const DEFAULT_PRESET_LANDSCAPE = {
-      tempSize: 24, clockSize: 32, titleSize: 19, pbHeight: 40,
-      volWidth: 96, rowHeight: 28, eqHeight: 2.0, botBtnHeight: 0.66, landscapeBaseW: 640
+      tempSize: 24, clockSize: 32, dateSize: 11, titleSize: 19, stationFont: 1.22,
+      pbHeight: 40, pbFont: 1.82, volWidth: 96, rowHeight: 28, botBtnHeight: 0.66,
+      appGap: 6, cardPad: 8, eqHeight: 2.0, landscapeEqHeight: 30, landscapeBaseW: 640
     };
 
     function loadLayoutPresets() {
@@ -577,6 +604,10 @@
     function getActivePreset() { return layoutPresets[getActiveOrientationKey()] || DEFAULT_PRESET_PORTRAIT; }
 
     function syncBuilderOrientationFields() {
+      const titleEl = document.getElementById("builderTitle");
+      if (titleEl) {
+        titleEl.textContent = editingOrientation === "landscape" ? "Макет: Ландшафт" : "Макет: Портрет";
+      }
       document.querySelectorAll("#builderControls .builder-field").forEach((el) => {
         const mode = el.dataset.orient;
         const hidden = mode !== "both" && mode !== editingOrientation;
@@ -585,19 +616,24 @@
     }
 
     function applyActivePreset() {
+      editingOrientation = getActiveOrientationKey();
       const p = layoutPresets[editingOrientation] || DEFAULT_PRESET_PORTRAIT;
-      const active = getActivePreset();
       const root = document.documentElement;
-      root.style.setProperty("--current-temp-size", `${active.tempSize}px`);
-      root.style.setProperty("--clock-time-size", `${active.clockSize}px`);
-      root.style.setProperty("--station-title-size", `${active.titleSize}px`);
-      root.style.setProperty("--playback-min-h", `${active.pbHeight}px`);
-      root.style.setProperty("--volume-width", `${active.volWidth}%`);
-      root.style.setProperty("--row-height", `${active.rowHeight}px`);
-      root.style.setProperty("--acid-eq-height", `${active.eqHeight}cm`);
-      root.style.setProperty("--bottom-btn-height", `${active.botBtnHeight}cm`);
+      root.style.setProperty("--current-temp-size", `${p.tempSize}px`);
+      root.style.setProperty("--clock-time-size", `${p.clockSize}px`);
+      root.style.setProperty("--date-size", `${p.dateSize}px`);
+      root.style.setProperty("--station-title-size", `${p.titleSize}px`);
+      root.style.setProperty("--station-font-size", `${p.stationFont}rem`);
+      root.style.setProperty("--playback-min-h", `${p.pbHeight}px`);
+      root.style.setProperty("--playback-font-size", `${p.pbFont}rem`);
+      root.style.setProperty("--volume-width", `${p.volWidth}%`);
+      root.style.setProperty("--row-height", `${p.rowHeight}px`);
+      root.style.setProperty("--bottom-btn-height", `${p.botBtnHeight}cm`);
+      root.style.setProperty("--app-gap", `${p.appGap}px`);
+      root.style.setProperty("--card-pad", `${p.cardPad}px`);
+      root.style.setProperty("--acid-eq-height", `${p.eqHeight}cm`);
+      root.style.setProperty("--landscape-eq-height", `${p.landscapeEqHeight}px`);
 
-      document.querySelectorAll(".preset-tab").forEach((b) => b.classList.toggle("active", b.dataset.preset === editingOrientation));
       syncBuilderOrientationFields();
 
       document.querySelectorAll("#builderControls input[data-key]").forEach((inp) => {
@@ -615,16 +651,9 @@
       try { localStorage.setItem(LAYOUT_PRESETS_KEY, JSON.stringify(layoutPresets)); } catch (_) {}
     }
 
-    document.querySelectorAll(".preset-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        editingOrientation = btn.dataset.preset;
-        document.getElementById("builderJsonBox").value = JSON.stringify(layoutPresets[editingOrientation], null, 2);
-        applyActivePreset();
-      });
-    });
-
     document.querySelectorAll("#builderControls input[data-key]").forEach((inp) => {
       inp.addEventListener("input", () => {
+        editingOrientation = getActiveOrientationKey();
         layoutPresets[editingOrientation][inp.dataset.key] = Number(inp.value);
         applyActivePreset();
       });
@@ -632,25 +661,13 @@
 
     document.getElementById("openBuilderBtn").addEventListener("click", () => {
       editingOrientation = getActiveOrientationKey();
-      document.getElementById("builderJsonBox").value = JSON.stringify(layoutPresets[editingOrientation], null, 2);
       applyActivePreset();
       document.getElementById("builderModal").classList.add("open");
     });
     document.getElementById("closeBuilderBtn").addEventListener("click", () => document.getElementById("builderModal").classList.remove("open"));
-    document.getElementById("builderExportBtn").addEventListener("click", () => {
-      document.getElementById("builderJsonBox").value = JSON.stringify(layoutPresets[editingOrientation], null, 2);
-    });
-    document.getElementById("builderImportBtn").addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(document.getElementById("builderJsonBox").value);
-        const base = editingOrientation === "portrait" ? DEFAULT_PRESET_PORTRAIT : DEFAULT_PRESET_LANDSCAPE;
-        layoutPresets[editingOrientation] = { ...base, ...(parsed[editingOrientation] || parsed) };
-        applyActivePreset();
-      } catch (_) {}
-    });
     document.getElementById("builderResetBtn").addEventListener("click", () => {
+      editingOrientation = getActiveOrientationKey();
       layoutPresets[editingOrientation] = editingOrientation === "portrait" ? { ...DEFAULT_PRESET_PORTRAIT } : { ...DEFAULT_PRESET_LANDSCAPE };
-      document.getElementById("builderJsonBox").value = JSON.stringify(layoutPresets[editingOrientation], null, 2);
       applyActivePreset();
     });
 
@@ -976,7 +993,9 @@
     });
 
     function syncCarouselRowMetrics() {
-      const px = carouselViewport.clientHeight > 0 ? carouselViewport.clientHeight / 5 : getActivePreset().rowHeight;
+      const px = isPortraitMode() && carouselViewport.clientHeight > 0
+        ? carouselViewport.clientHeight / 5
+        : Number(getActivePreset().rowHeight) || 28;
       document.documentElement.style.setProperty("--carousel-row-px", `${px}px`);
       return px;
     }
@@ -1122,8 +1141,8 @@
     }
     setInterval(resizeAllEqCanvases, 90);
 
-    window.addEventListener("resize", () => { editingOrientation = getActiveOrientationKey(); applyActivePreset(); });
-    window.addEventListener("orientationchange", () => { editingOrientation = getActiveOrientationKey(); applyActivePreset(); });
+    window.addEventListener("resize", () => applyActivePreset());
+    window.addEventListener("orientationchange", () => applyActivePreset());
     applyActivePreset();
   </script>
 </body>
