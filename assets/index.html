@@ -211,12 +211,42 @@
     .controls { display: flex; flex-direction: column; gap: 5px; width: 100%; flex: 1; }
     .playback-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 94%; margin: 0 auto; flex: 1; min-height: var(--playback-min-h); }
     .playback-buttons button { height: 100%; min-height: var(--playback-min-h); padding: 4px 3px; font-size: var(--playback-font-size); font-weight: 800; line-height: 1; }
+    .playback-buttons button svg {
+      width: 1em;
+      height: 1em;
+      display: block;
+      flex-shrink: 0;
+    }
 
     button { background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); border-radius: 6px; padding: 5px 10px; font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.secondary { background: var(--btn-sec-bg); color: var(--btn-sec-text); border-color: var(--btn-sec-border); }
     button.small { padding: 3px 6px; font-size: 0.52rem; }
     button.danger { background: #470d22; color: #ffd6e4; border-color: var(--danger); }
+
+    /* Единое поведение Play и Pause по текущей теме */
+    #listenBtn,
+    #listenBtn.is-pause {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-border);
+      box-shadow: none;
+    }
+
+    /* Подсветка всех кнопок, кроме #listenBtn, только на время удержания пальцем */
+    button:not(#listenBtn).is-pressed,
+    button:not(#listenBtn):active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-border);
+    }
+
+    body.night-mode button:not(#listenBtn).is-pressed,
+    body.night-mode button:not(#listenBtn):active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
 
     .volume-box { display: flex; align-items: center; gap: 6px; margin: 0 auto; width: var(--volume-width); color: var(--muted-soft); font-size: 0.56rem; background: var(--field-bg); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); }
     .volume-value { font-family: var(--font-clock); min-width: 24px; text-align: right; color: var(--text); font-weight: 700; }
@@ -373,10 +403,10 @@
         </div>
         <div class="controls">
           <div class="playback-buttons">
-            <button id="prevStationBtn" type="button" class="secondary" disabled>⏮</button>
-            <button id="listenBtn" type="button" disabled>▶</button>
-            <button id="stopBtn" type="button" class="secondary" disabled>■</button>
-            <button id="nextStationBtn" type="button" class="secondary" disabled>⏭</button>
+            <button id="prevStationBtn" type="button" class="secondary" disabled aria-label="Предыдущая"></button>
+            <button id="listenBtn" type="button" disabled aria-label="Воспроизвести"></button>
+            <button id="stopBtn" type="button" class="secondary" disabled aria-label="Стоп"></button>
+            <button id="nextStationBtn" type="button" class="secondary" disabled aria-label="Следующая"></button>
           </div>
           <div class="status-line" id="statusLine">Выберите станцию и нажмите «▶»</div>
           <div class="volume-box">
@@ -701,9 +731,47 @@
     const carouselViewport = document.getElementById("carouselViewport");
     const carouselTrack = document.getElementById("carouselTrack");
 
-    function updateListenButtonIcon() {
-      listenBtn.textContent = (playingStationId && !audio.paused) ? "⏸" : "▶";
+    function getPlayerIconSvg(type) {
+      const icons = {
+        prev: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="4.5" y="5.5" width="2.8" height="13" rx="0.8"/><path d="M19.5 5.8v12.4L9.2 12l10.3-6.2z"/></svg>`,
+        play: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7.2 5.6v12.8L18.8 12 7.2 5.6z"/></svg>`,
+        pause: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="6.2" y="5.5" width="3.8" height="13" rx="0.8"/><rect x="14" y="5.5" width="3.8" height="13" rx="0.8"/></svg>`,
+        stop: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.2"/></svg>`,
+        next: `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M4.5 5.8v12.4L14.8 12 4.5 5.8z"/><rect x="16.7" y="5.5" width="2.8" height="13" rx="0.8"/></svg>`
+      };
+      return icons[type] || "";
     }
+
+    function updateListenButtonIcon() {
+      const isPlaying = Boolean(playingStationId && !audio.paused);
+      listenBtn.innerHTML = getPlayerIconSvg(isPlaying ? "pause" : "play");
+      listenBtn.classList.toggle("is-pause", isPlaying);
+      listenBtn.setAttribute("aria-label", isPlaying ? "Пауза" : "Воспроизвести");
+    }
+
+    document.getElementById("prevStationBtn").innerHTML = getPlayerIconSvg("prev");
+    document.getElementById("stopBtn").innerHTML = getPlayerIconSvg("stop");
+    document.getElementById("nextStationBtn").innerHTML = getPlayerIconSvg("next");
+    updateListenButtonIcon();
+
+    /* Подсветка всех кнопок, кроме #listenBtn, только пока удерживается палец/указатель */
+    function bindMomentaryPressFeedback() {
+      const clearPressed = (btn) => {
+        if (btn) btn.classList.remove("is-pressed");
+      };
+      document.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || btn.disabled || btn.id === "listenBtn") return;
+        btn.classList.add("is-pressed");
+      });
+      const releaseAll = () => {
+        document.querySelectorAll("button.is-pressed").forEach(clearPressed);
+      };
+      document.addEventListener("pointerup", releaseAll);
+      document.addEventListener("pointercancel", releaseAll);
+      window.addEventListener("blur", releaseAll);
+    }
+    bindMomentaryPressFeedback();
 
     function updateMediaSession() {
       if (!("mediaSession" in navigator)) return;
@@ -1276,7 +1344,7 @@
         if (reflH > 2) {
           const grad = ctx.createLinearGradient(0, baselineY + 2, 0, cv.height);
           grad.addColorStop(0, color);
-          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          grad.addEventListener && grad.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.globalAlpha = active ? 0.35 : 0.14;
           ctx.fillStyle = grad;
           ctx.fillRect(x, baselineY + 2, colW, Math.min(reflH, barH * 0.65));
