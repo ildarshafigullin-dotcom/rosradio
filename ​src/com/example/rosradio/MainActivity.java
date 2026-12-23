@@ -3,6 +3,8 @@ package com.example.rosradio;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -10,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
@@ -28,6 +31,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -245,21 +249,53 @@ public class MainActivity extends Activity {
     }
 
     private void writeJsonToDisk(String filename, String jsonText) {
-        String safeName = (filename == null || filename.trim().isEmpty())
+        final String safeName = (filename == null || filename.trim().isEmpty())
                 ? "radio-stations.json"
                 : filename.replaceAll("[^a-zA-Z0-9._-]", "_");
-        File targetDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-        if (targetDir == null) {
-            targetDir = getFilesDir();
-        }
-        if (!targetDir.exists()) {
-            //noinspection ResultOfMethodCallIgnored
-            targetDir.mkdirs();
-        }
-        final File outFile = new File(targetDir, safeName);
-        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            fos.write(jsonText.getBytes(StandardCharsets.UTF_8));
-            fos.flush();
+        final byte[] bytes = jsonText.getBytes(StandardCharsets.UTF_8);
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+                Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) {
+                    throw new IllegalStateException("Не удалось создать файл в Загрузках");
+                }
+                try (OutputStream os = resolver.openOutputStream(uri)) {
+                    if (os == null) {
+                        throw new IllegalStateException("Не удалось открыть поток записи");
+                    }
+                    os.write(bytes);
+                    os.flush();
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(
+                                MainActivity.this,
+                                "Сохранено в Загрузки: " + safeName,
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
+                return;
+            }
+
+            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            if (!downloadsDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                downloadsDir.mkdirs();
+            }
+            final File outFile = new File(downloadsDir, safeName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(bytes);
+                fos.flush();
+            }
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
