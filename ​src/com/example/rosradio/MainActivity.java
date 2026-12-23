@@ -9,10 +9,13 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.DownloadListener;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -22,6 +25,10 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,6 +88,61 @@ public class MainActivity extends Activity {
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleExternalUrl(url);
+            }
+        });
+
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(
+                    String url,
+                    String userAgent,
+                    String contentDisposition,
+                    String mimetype,
+                    long contentLength
+            ) {
+                String filename = "radio-stations.json";
+                if (contentDisposition != null && contentDisposition.contains("filename=")) {
+                    int idx = contentDisposition.indexOf("filename=");
+                    String raw = contentDisposition.substring(idx + 9).replace("\"", "").trim();
+                    if (!raw.isEmpty()) {
+                        filename = raw;
+                    }
+                }
+
+                if (url != null && url.startsWith("blob:")) {
+                    String js = "(function(){"
+                            + "fetch('" + url + "')"
+                            + ".then(function(r){return r.text();})"
+                            + ".then(function(txt){"
+                            + "  if(window.AndroidTheme && window.AndroidTheme.saveJson){"
+                            + "    window.AndroidTheme.saveJson('" + filename + "', txt);"
+                            + "  }"
+                            + "});"
+                            + "})();";
+                    webView.evaluateJavascript(js, null);
+                    return;
+                }
+
+                if (url != null && url.startsWith("data:")) {
+                    int comma = url.indexOf(',');
+                    if (comma != -1) {
+                        String meta = url.substring(5, comma);
+                        String body = url.substring(comma + 1);
+                        String text;
+                        if (meta.contains(";base64")) {
+                            byte[] decoded = Base64.decode(body, Base64.DEFAULT);
+                            text = new String(decoded, StandardCharsets.UTF_8);
+                        } else {
+                            text = Uri.decode(body);
+                        }
+                        writeJsonToDisk(filename, text);
+                        return;
+                    }
+                }
+
+                if (url != null) {
+                    handleExternalUrl(url);
+                }
             }
         });
 
@@ -180,6 +242,46 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new ThemeBridge(), "AndroidTheme");
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void writeJsonToDisk(String filename, String jsonText) {
+        String safeName = (filename == null || filename.trim().isEmpty())
+                ? "radio-stations.json"
+                : filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+        File targetDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (targetDir == null) {
+            targetDir = getFilesDir();
+        }
+        if (!targetDir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            targetDir.mkdirs();
+        }
+        final File outFile = new File(targetDir, safeName);
+        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+            fos.write(jsonText.getBytes(StandardCharsets.UTF_8));
+            fos.flush();
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(
+                            MainActivity.this,
+                            "Сохранено: " + outFile.getAbsolutePath(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+        } catch (final Exception e) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(
+                            MainActivity.this,
+                            "Ошибка экспорта: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+        }
     }
 
     private boolean handleExternalUrl(String url) {
@@ -336,6 +438,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setTopBarColor(String hexColor, boolean lightIcons) {
             applyTopBarTheme(hexColor, lightIcons);
+        }
+
+        @JavascriptInterface
+        public void saveJson(String filename, String jsonText) {
+            writeJsonToDisk(filename, jsonText);
         }
 
         @JavascriptInterface
