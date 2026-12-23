@@ -276,9 +276,9 @@
     .carousel-empty-overlay { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 0.6rem; color: var(--muted-soft); z-index: 4; }
     .carousel-empty-overlay.visible { display: flex; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 4, 24, 0.78); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 8px; z-index: 50; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 4, 24, 0.78); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 295px; max-height: 92dvh; overflow-y: auto; background: var(--modal-bg); border: 1px solid var(--accent-secondary); border-radius: 9px; padding: 10px; }
+    .modal-card { width: 100%; max-width: 460px; max-height: 92dvh; overflow-y: auto; background: var(--modal-bg); border: 1px solid var(--accent-secondary); border-radius: 14px; padding: 18px; }
 
     .builder-backdrop { background: rgba(4, 8, 18, 0.14) !important; backdrop-filter: none !important; padding: 6px !important; }
     .builder-card {
@@ -305,19 +305,20 @@
     .builder-footer-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
     .builder-footer-actions button { padding: 5px 14px; font-size: 0.65rem; }
 
-    .modal-title { margin: 0 0 3px; font-size: 0.72rem; font-weight: 700; }
-    .add-form { display: flex; flex-direction: column; gap: 5px; }
-    .field { display: flex; flex-direction: column; gap: 2px; }
-    .field label, .builder-row-head { font-size: 0.56rem; color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); display: flex; justify-content: space-between; gap: 6px; }
-    .builder-val { font-family: var(--font-clock); color: var(--text); font-weight: 700; }
-    input[type="text"], input[type="url"], input[type="time"], textarea, select { width: 100%; background: var(--field-bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 4.5px 6px; font-family: var(--font-sans); font-size: 0.58rem; }
-    textarea { min-height: 54px; font-family: monospace; font-size: 0.48rem; resize: vertical; }
-    .form-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
-    .alarm-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 6px; border-radius: 5px; background: var(--field-bg); border: 1px solid var(--border); font-size: 0.56rem; }
-    .alarm-days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-    .alarm-day-btn { height: 22px; padding: 0; font-size: 0.52rem; background: var(--field-bg); color: var(--muted); border-color: var(--border); }
+    .modal-title { margin: 0 0 12px; font-size: 1.45rem; font-weight: 800; }
+    .add-form { display: flex; flex-direction: column; gap: 11px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label, .builder-row-head { font-size: 1.05rem; color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); display: flex; justify-content: space-between; gap: 6px; }
+    input[type="text"], input[type="url"], input[type="time"], textarea, select { width: 100%; background: var(--field-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: var(--font-sans); font-size: 1.15rem; }
+    textarea { min-height: 84px; font-family: monospace; font-size: 0.95rem; resize: vertical; }
+    .form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .form-actions button { padding: 9px 14px; font-size: 1.08rem; }
+    .form-actions button.small { padding: 7px 11px; font-size: 0.98rem; }
+    .alarm-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; border-radius: 8px; background: var(--field-bg); border: 1px solid var(--border); font-size: 1.12rem; }
+    .alarm-days-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .alarm-day-btn { height: 36px; padding: 0; font-size: 1rem; background: var(--field-bg); color: var(--muted); border-color: var(--border); }
     .alarm-day-btn.active { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-border); font-weight: 900; }
-    .hint { margin-top: 6px; padding: 5px; border-radius: 5px; background: var(--field-bg); border: 1px solid var(--border); font-size: 0.5rem; color: var(--muted-soft); }
+    .hint { margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: var(--field-bg); border: 1px solid var(--border); font-size: 0.98rem; color: var(--muted-soft); }
     .hint a { color: var(--accent); }
 
     @media (orientation: landscape) {
@@ -1242,8 +1243,18 @@
       saveStations(); document.getElementById("stationAddModal").classList.remove("open"); renderCarousel();
     });
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ stations }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "radio-stations.json"; a.click();
+      const payload = JSON.stringify({ stations: stations.map(({ name, url }) => ({ name, url })) }, null, 2);
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "radio-stations.json";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setStatus("Экспорт JSON выполнен");
     });
     document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonInput").click());
     document.getElementById("importJsonInput").addEventListener("change", async (e) => {
