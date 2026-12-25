@@ -4,8 +4,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -70,7 +70,7 @@ jobs:
           "$BT_DIR/zipalign" -p -f 4 build/unsigned.apk build/aligned.apk
           "$BT_DIR/apksigner" sign --ks debug.keystore --ks-pass pass:android \
             --key-pass pass:android --out build/RosRadio.apk build/aligned.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: RosRadio-apk
           path: build/RosRadio.apk
