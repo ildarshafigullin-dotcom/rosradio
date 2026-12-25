@@ -18,12 +18,28 @@ jobs:
             yes | "$CMDLINE" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           fi
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+      - name: Set APK version from run number
+        run: |
+          set -euo pipefail
+          CODE="${GITHUB_RUN_NUMBER:-1}"
+          NAME="1.0.${CODE}"
+          if grep -q 'android:versionCode=' AndroidManifest.xml; then
+            sed -i "s/android:versionCode=\"[^\"]*\"/android:versionCode=\"${CODE}\"/" AndroidManifest.xml
+          else
+            sed -i "s/package=\"com.example.rosradio\"/package=\"com.example.rosradio\" android:versionCode=\"${CODE}\"/" AndroidManifest.xml
+          fi
+          if grep -q 'android:versionName=' AndroidManifest.xml; then
+            sed -i "s/android:versionName=\"[^\"]*\"/android:versionName=\"${NAME}\"/" AndroidManifest.xml
+          else
+            sed -i "s/android:versionCode=\"${CODE}\"/android:versionCode=\"${CODE}\" android:versionName=\"${NAME}\"/" AndroidManifest.xml
+          fi
       - name: Build APK
         run: |
           set -euo pipefail
           SDK_JAR="$SDK_ROOT/platforms/android-34/android.jar"
           BT=$(ls -1 "$SDK_ROOT/build-tools" | sort -V | tail -n 1)
           BT_DIR="$SDK_ROOT/build-tools/$BT"
+          rm -rf build
           mkdir -p build/gen build/obj build/dex
 
           if [ ! -f "res/layout/activity_main.xml" ]; then
@@ -70,7 +86,10 @@ jobs:
           "$BT_DIR/zipalign" -p -f 4 build/unsigned.apk build/aligned.apk
           "$BT_DIR/apksigner" sign --ks debug.keystore --ks-pass pass:android \
             --key-pass pass:android --out build/RosRadio.apk build/aligned.apk
-      - uses: actions/upload-artifact@v5
+
+          ls -lh build/RosRadio.apk
+          unzip -l build/RosRadio.apk | grep -E "AndroidManifest\.xml|classes\.dex|assets/" || true
+      - uses: actions/upload-artifact@v7
         with:
           name: RosRadio-apk
           path: build/RosRadio.apk
