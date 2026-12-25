@@ -211,12 +211,7 @@
     .controls { display: flex; flex-direction: column; gap: 5px; width: 100%; flex: 1; }
     .playback-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 94%; margin: 0 auto; flex: 1; min-height: var(--playback-min-h); }
     .playback-buttons button { height: 100%; min-height: var(--playback-min-h); padding: 4px 3px; font-size: var(--playback-font-size); font-weight: 800; line-height: 1; }
-    .playback-buttons button svg {
-      width: 1em;
-      height: 1em;
-      display: block;
-      flex-shrink: 0;
-    }
+    .playback-buttons button svg { width: 1em; height: 1em; display: block; flex-shrink: 0; }
 
     button { background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border); border-radius: 6px; padding: 5px 10px; font-family: var(--font-sans); font-size: 0.6rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -224,29 +219,9 @@
     button.small { padding: 3px 6px; font-size: 0.52rem; }
     button.danger { background: #470d22; color: #ffd6e4; border-color: var(--danger); }
 
-    /* Единое поведение Play и Pause по текущей теме */
-    #listenBtn,
-    #listenBtn.is-pause {
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      border-color: var(--btn-border);
-      box-shadow: none;
-    }
-
-    /* Подсветка всех кнопок, кроме #listenBtn, только на время удержания пальцем */
-    button:not(#listenBtn).is-pressed,
-    button:not(#listenBtn):active {
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      border-color: var(--btn-border);
-    }
-
-    body.night-mode button:not(#listenBtn).is-pressed,
-    body.night-mode button:not(#listenBtn):active {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-    }
+    #listenBtn, #listenBtn.is-pause { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-border); box-shadow: none; }
+    button:not(#listenBtn).is-pressed, button:not(#listenBtn):active { background: var(--btn-bg); color: var(--btn-text); border-color: var(--btn-border); }
+    body.night-mode button:not(#listenBtn).is-pressed, body.night-mode button:not(#listenBtn):active { background: #ffffff; color: #000000; border-color: #ffffff; }
 
     .volume-box { display: flex; align-items: center; gap: 6px; margin: 0 auto; width: var(--volume-width); color: var(--muted-soft); font-size: 0.56rem; background: var(--field-bg); padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); }
     .volume-value { font-family: var(--font-clock); min-width: 24px; text-align: right; color: var(--text); font-weight: 700; }
@@ -281,23 +256,10 @@
     .modal-card { width: 100%; max-width: 460px; max-height: 92dvh; overflow-y: auto; background: var(--modal-bg); border: 1px solid var(--accent-secondary); border-radius: 14px; padding: 18px; }
 
     .builder-backdrop { background: rgba(4, 8, 18, 0.14) !important; backdrop-filter: none !important; padding: 6px !important; }
-    .builder-card {
-      width: min(98vw, 840px) !important; height: auto !important; max-width: none !important; max-height: none !important;
-      border-radius: 12px !important; border: 1px solid rgba(129, 140, 248, 0.65) !important;
-      background: rgba(11, 17, 32, 0.22) !important;
-      display: flex; flex-direction: column; gap: 0;
-      padding: 8px 10px;
-      overflow: visible !important;
-    }
+    .builder-card { width: min(98vw, 840px) !important; height: auto !important; max-width: none !important; max-height: none !important; border-radius: 12px !important; border: 1px solid rgba(129, 140, 248, 0.65) !important; background: rgba(11, 17, 32, 0.22) !important; display: flex; flex-direction: column; gap: 0; padding: 8px 10px; overflow: visible !important; }
     .builder-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .builder-title { margin: 0; font-size: 0.82rem; font-weight: 800; color: var(--text); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
-    .builder-panel-box {
-      background: rgba(15, 23, 42, 0.36);
-      border: 1px solid rgba(148, 163, 184, 0.48);
-      border-radius: 10px;
-      padding: 9px 11px;
-      backdrop-filter: none;
-    }
+    .builder-panel-box { background: rgba(15, 23, 42, 0.36); border: 1px solid rgba(148, 163, 184, 0.48); border-radius: 10px; padding: 9px 11px; backdrop-filter: none; }
     .builder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; }
     .builder-field { gap: 2px; padding: 4px 6px; border-radius: 6px; background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(129, 140, 248, 0.32); }
     .builder-field input[type="range"] { height: 18px; margin-top: 0; }
@@ -326,11 +288,7 @@
       .acid-eq-wrapper { display: none; }
       .portrait-extra-buttons { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
       .bottom-btn, .bottom-btn:disabled { height: var(--bottom-btn-height); min-height: var(--bottom-btn-height); max-height: var(--bottom-btn-height); font-size: clamp(0.72rem, 1.35vw, 0.98rem); border-radius: 6px; }
-      .app {
-        width: calc(100vw / var(--ui-scale)); height: calc(100dvh / var(--ui-scale)); max-width: none; margin: 0;
-        padding: calc(2mm + env(safe-area-inset-top, 0px)) 2.5mm 2.5mm;
-        transform: scale(var(--ui-scale)); transform-origin: top left; overflow: hidden;
-      }
+      .app { width: calc(100vw / var(--ui-scale)); height: calc(100dvh / var(--ui-scale)); max-width: none; margin: 0; padding: calc(2mm + env(safe-area-inset-top, 0px)) 2.5mm 2.5mm; transform: scale(var(--ui-scale)); transform-origin: top left; overflow: hidden; }
       .wx-clock-card { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; gap: 2px 10px; }
       .wx-top-row { display: contents; }
       .wx-top-left { grid-column: 1; grid-row: 1; }
@@ -603,6 +561,10 @@
     const STEP_PX = 15;
     const MAX_SWIPE_STEPS = 5;
 
+    const MAX_RETRIES_PER_STATION = 3;
+    const RETRY_BASE_DELAY_MS = 1800;
+    const STALL_TIMEOUT_MS = 15000;
+
     const DEFAULT_PRESET_PORTRAIT = {
       tempSize: 29, clockSize: 37, dateSize: 11, titleSize: 27, stationFont: 1.22,
       pbHeight: 38, pbFont: 1.82, volWidth: 85, rowHeight: 29, botBtnHeight: 0.75,
@@ -636,13 +598,10 @@
 
     function syncBuilderOrientationFields() {
       const titleEl = document.getElementById("builderTitle");
-      if (titleEl) {
-        titleEl.textContent = editingOrientation === "landscape" ? "Макет: Ландшафт" : "Макет: Портрет";
-      }
+      if (titleEl) titleEl.textContent = editingOrientation === "landscape" ? "Макет: Ландшафт" : "Макет: Портрет";
       document.querySelectorAll("#builderControls .builder-field").forEach((el) => {
         const mode = el.dataset.orient;
-        const hidden = mode !== "both" && mode !== editingOrientation;
-        el.dataset.hidden = hidden ? "1" : "0";
+        el.dataset.hidden = (mode !== "both" && mode !== editingOrientation) ? "1" : "0";
       });
     }
 
@@ -727,10 +686,25 @@
     let wakeLockSentinel = null, keepScreenAwakeWanted = false, sleepMinutesSelected = 0, sleepEndTimestamp = 0, sleepSavedVolume = null, sleepIntervalId = null;
     let lockedIndex = 0, visualPos = 0, rafId = null, isPointerDown = false, activePointerId = null, startY = 0, lastY = 0, lastTime = 0, velocityPxPerMs = 0, totalMovedPx = 0;
 
+    let playSeq = 0;
+    let retryTimerId = null;
+    let stallTimerId = null;
+    let currentStationRetries = 0;
+    let failedStationIdsInCycle = new Set();
+    let isManualStop = false;
+
     const audio = document.getElementById("audioPlayer");
     const listenBtn = document.getElementById("listenBtn");
     const carouselViewport = document.getElementById("carouselViewport");
     const carouselTrack = document.getElementById("carouselTrack");
+
+    function notifyNativePlayback(playing, title) {
+      try {
+        if (window.AndroidTheme && typeof window.AndroidTheme.setPlaybackState === "function") {
+          window.AndroidTheme.setPlaybackState(Boolean(playing), title || "");
+        }
+      } catch (_) {}
+    }
 
     function getPlayerIconSvg(type) {
       const icons = {
@@ -755,19 +729,14 @@
     document.getElementById("nextStationBtn").innerHTML = getPlayerIconSvg("next");
     updateListenButtonIcon();
 
-    /* Подсветка всех кнопок, кроме #listenBtn, только пока удерживается палец/указатель */
     function bindMomentaryPressFeedback() {
-      const clearPressed = (btn) => {
-        if (btn) btn.classList.remove("is-pressed");
-      };
+      const clearPressed = (btn) => { if (btn) btn.classList.remove("is-pressed"); };
       document.addEventListener("pointerdown", (e) => {
         const btn = e.target.closest("button");
         if (!btn || btn.disabled || btn.id === "listenBtn") return;
         btn.classList.add("is-pressed");
       });
-      const releaseAll = () => {
-        document.querySelectorAll("button.is-pressed").forEach(clearPressed);
-      };
+      const releaseAll = () => { document.querySelectorAll("button.is-pressed").forEach(clearPressed); };
       document.addEventListener("pointerup", releaseAll);
       document.addEventListener("pointercancel", releaseAll);
       window.addEventListener("blur", releaseAll);
@@ -779,11 +748,7 @@
       const st = stations.find((s) => s.id === playingStationId) || getCenteredStation();
       if (st) {
         try {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: st.name,
-            artist: "Радио",
-            album: "Прямой эфир"
-          });
+          navigator.mediaSession.metadata = new MediaMetadata({ title: st.name, artist: "Радио", album: "Прямой эфир" });
         } catch (_) {}
       }
       navigator.mediaSession.playbackState = playingStationId ? (audio.paused ? "paused" : "playing") : "none";
@@ -791,21 +756,18 @@
 
     function initMediaSessionHandlers() {
       if (!("mediaSession" in navigator)) return;
-      const bind = (action, fn) => {
-        try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
-      };
+      const bind = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {} };
       bind("play", () => {
         const target = stations.find((s) => s.id === playingStationId) || getCenteredStation();
         if (target) {
-          if (playingStationId === target.id && audio.src) {
-            audio.play().catch(() => setStatus("Ошибка потока", "error"));
-          } else {
-            playStation(target.id);
-          }
+          if (playingStationId === target.id && audio.src) audio.play().catch(() => handleStreamFailure("Ошибка потока"));
+          else playStation(target.id, { resetCycle: true });
         }
       });
       bind("pause", () => {
+        clearStreamRecoveryTimers();
         audio.pause();
+        notifyNativePlayback(false, "");
         setStatus("Пауза");
       });
       bind("stop", () => stopPlayback());
@@ -820,6 +782,22 @@
     function getVisibleStations() { return showFavoritesOnly ? stations.filter((s) => favoriteIds.includes(s.id)) : stations; }
     function getCenteredStation() { const list = getVisibleStations(); return list.length ? list[mod(Math.round(visualPos), list.length)] : null; }
     function setStatus(txt, type = "") { const el = document.getElementById("statusLine"); el.textContent = txt; el.className = "status-line" + (type ? ` ${type}` : ""); }
+
+    function clearStreamRecoveryTimers() {
+      if (retryTimerId) { clearTimeout(retryTimerId); retryTimerId = null; }
+      if (stallTimerId) { clearTimeout(stallTimerId); stallTimerId = null; }
+    }
+
+    function armStallWatchdog() {
+      if (stallTimerId) clearTimeout(stallTimerId);
+      if (!playingStationId || audio.paused || isManualStop) return;
+      stallTimerId = setTimeout(() => {
+        if (!playingStationId || audio.paused || isManualStop) return;
+        if (audio.readyState < 3) {
+          handleStreamFailure("Поток завис");
+        }
+      }, STALL_TIMEOUT_MS);
+    }
 
     function applyColorTheme(t) {
       currentColorTheme = COLOR_THEMES.includes(t) ? t : "1";
@@ -966,7 +944,7 @@
         alarmConfig.lastTriggered = stamp; localStorage.setItem(ALARM_KEY, JSON.stringify(alarmConfig));
         alarmTriggeredBySchedule = true;
         const target = stations.find((s) => s.id === alarmConfig.stationId) || getCenteredStation();
-        if (target) playStation(target.id);
+        if (target) playStation(target.id, { resetCycle: true });
       }
     }
     updateClock(); setInterval(updateClock, 1000);
@@ -974,53 +952,27 @@
     const WX_CODES = { 0:["☀️","Ясно"], 1:["🌤️","Малооблачно"], 2:["⛅","Переменная облачность"], 3:["☁️","Пасмурно"], 45:["🌫️","Туман"], 61:["🌧️","Дождь"], 71:["🌨️","Снег"], 95:["⛈️","Гроза"] };
     async function fetchWeather() {
       try {
-        let lat, lon;
-        let label = weatherCityName;
-
-        if (geolocationEnabled) {
-          if (!window.isSecureContext) {
-            setStatus("GPS требует HTTPS или localhost", "error");
-          } else if (navigator.geolocation) {
-            try {
-              const pos = await new Promise((resolve, reject) => {
-                navigator.geolocation.getCurrentPosition(resolve, reject, {
-                  enableHighAccuracy: false,
-                  timeout: 8000,
-                  maximumAge: 1800000
-                });
-              });
-              lat = pos.coords.latitude;
-              lon = pos.coords.longitude;
-              label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-              setStatus(`GPS: ${label}`);
-            } catch (err) {
-              setStatus(`GPS ошибка (${err && err.code ? err.code : "?"}) — по городу`, "error");
-            }
-          } else {
-            setStatus("GPS не поддерживается браузером", "error");
-          }
+        let lat, lon, label = weatherCityName;
+        if (geolocationEnabled && window.isSecureContext && navigator.geolocation) {
+          try {
+            const pos = await new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 8000, maximumAge: 1800000 });
+            });
+            lat = pos.coords.latitude; lon = pos.coords.longitude;
+            label = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+          } catch (_) {}
         }
-
         if (typeof lat !== "number" || typeof lon !== "number") {
-          const gRes = await fetch(
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`
-          );
+          const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(weatherCityName)}&count=1&language=ru`);
           const g = await gRes.json();
           if (!g.results || !g.results.length) return;
-          lat = g.results[0].latitude;
-          lon = g.results[0].longitude;
-          label = g.results[0].name || weatherCityName;
+          lat = g.results[0].latitude; lon = g.results[0].longitude; label = g.results[0].name || weatherCityName;
         }
-
         document.getElementById("weatherCity").textContent = label;
-
-        const wxRes = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&hourly=visibility&wind_speed_unit=ms&timezone=auto`
-        );
+        const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&hourly=visibility&wind_speed_unit=ms&timezone=auto`);
         const wx = await wxRes.json();
         const cur = wx.current || {};
         const [ic, desc] = WX_CODES[cur.weather_code] || ["🌡️", "Погода"];
-
         document.getElementById("weatherIcon").textContent = ic;
         document.getElementById("weatherTemp").innerHTML = `${Math.round(cur.temperature_2m)}<sup>&deg;C</sup>`;
         document.getElementById("weatherCondition").textContent = desc;
@@ -1034,9 +986,7 @@
         document.getElementById("metricPressure").textContent = `${Math.round(cur.surface_pressure * 0.750062)} мм`;
         const vis = wx.hourly && wx.hourly.visibility && wx.hourly.visibility[0];
         document.getElementById("metricVisibility").textContent = typeof vis === "number" ? `${Math.max(1, Math.round(vis / 1000))} км` : "--";
-      } catch (_) {
-        setStatus("Ошибка обновления погоды", "error");
-      }
+      } catch (_) {}
     }
     fetchWeather(); setInterval(fetchWeather, 900000);
 
@@ -1073,14 +1023,8 @@
     document.getElementById("volumeSlider").addEventListener("input", (e) => applyVolume(e.target.value, true));
     document.getElementById("volumeIcon").addEventListener("click", () => applyVolume(currentVolume > 0 ? 0 : 0.8, true));
 
-    async function playStation(id) {
-      const st = stations.find((s) => s.id === id); if (!st) return;
-      playingStationId = id;
-      document.getElementById("currentTitle").textContent = st.name;
-      setStatus("Подключение...", "playing");
-      updateListenButtonIcon();
-      updateMediaSession();
-      let url = st.url;
+    async function resolveStreamUrl(rawUrl) {
+      let url = rawUrl;
       if (/\.m3u8?(\?|#|$)/i.test(url)) {
         try {
           const txt = await (await fetch(url)).text();
@@ -1088,49 +1032,226 @@
           if (line) url = new URL(line, url).href;
         } catch (_) {}
       }
-      audio.src = url; applyVolume(currentVolume, false); audio.load();
-      audio.play().then(() => {
+      return url;
+    }
+
+    function switchToNextAvailableStation(reason) {
+      const list = getVisibleStations();
+      if (!list.length) {
+        stopPlayback();
+        setStatus("Нет доступных станций", "error");
+        return;
+      }
+
+      const currentIdx = list.findIndex((s) => s.id === playingStationId);
+      const startIdx = currentIdx === -1 ? 0 : currentIdx;
+
+      for (let step = 1; step <= list.length; step++) {
+        const candidate = list[mod(startIdx + step, list.length)];
+        if (!failedStationIdsInCycle.has(candidate.id)) {
+          lockedIndex = mod(startIdx + step, list.length);
+          animateCarousel();
+          currentStationRetries = 0;
+          setStatus(`${reason} → ${candidate.name}`, "error");
+          playStation(candidate.id, { isAutoSwitch: true });
+          return;
+        }
+      }
+
+      stopPlayback();
+      setStatus("Все станции недоступны", "error");
+    }
+
+    function handleStreamFailure(reason) {
+      if (isManualStop || !playingStationId) return;
+      clearStreamRecoveryTimers();
+
+      const st = stations.find((s) => s.id === playingStationId);
+      if (!st) {
+        stopPlayback();
+        return;
+      }
+
+      if (currentStationRetries < MAX_RETRIES_PER_STATION) {
+        currentStationRetries += 1;
+        const delayMs = RETRY_BASE_DELAY_MS * currentStationRetries;
+        setStatus(`${reason} — повтор ${currentStationRetries}/${MAX_RETRIES_PER_STATION}...`, "error");
+        retryTimerId = setTimeout(() => {
+          retryTimerId = null;
+          if (isManualStop || playingStationId !== st.id) return;
+          playStation(st.id, { isRetry: true });
+        }, delayMs);
+        return;
+      }
+
+      failedStationIdsInCycle.add(st.id);
+      switchToNextAvailableStation("Поток недоступен");
+    }
+
+    async function playStation(id, opts = {}) {
+      const st = stations.find((s) => s.id === id);
+      if (!st) return;
+
+      isManualStop = false;
+      clearStreamRecoveryTimers();
+
+      if (opts.resetCycle) {
+        currentStationRetries = 0;
+        failedStationIdsInCycle.clear();
+      } else if (!opts.isRetry && !opts.isAutoSwitch && playingStationId !== id) {
+        currentStationRetries = 0;
+        failedStationIdsInCycle.clear();
+      }
+
+      const seq = ++playSeq;
+      playingStationId = id;
+      document.getElementById("currentTitle").textContent = st.name;
+
+      const list = getVisibleStations();
+      const idx = list.findIndex((s) => s.id === id);
+      if (idx !== -1) {
+        lockedIndex = idx;
+        animateCarousel();
+      }
+
+      setStatus(opts.isRetry ? `Повтор ${currentStationRetries}/${MAX_RETRIES_PER_STATION}...` : "Подключение...", "playing");
+      updateListenButtonIcon();
+      updateMediaSession();
+      notifyNativePlayback(true, st.name);
+
+      const url = await resolveStreamUrl(st.url);
+      if (seq !== playSeq || isManualStop) return;
+
+      audio.src = url;
+      applyVolume(currentVolume, false);
+      audio.load();
+      armStallWatchdog();
+
+      try {
+        await audio.play();
+        if (seq !== playSeq || isManualStop) return;
+        currentStationRetries = 0;
+        failedStationIdsInCycle.delete(id);
         setStatus("В эфире", "playing");
-        updateListenButtonIcon();
-        updateMediaSession();
-      }).catch(() => {
-        setStatus("Ошибка потока", "error");
-        updateListenButtonIcon();
-        updateMediaSession();
-      });
+        armStallWatchdog();
+      } catch (_) {
+        if (seq !== playSeq || isManualStop) return;
+        handleStreamFailure("Ошибка потока");
+      }
+
+      updateListenButtonIcon();
+      updateMediaSession();
       renderCarousel();
     }
+
     function stopPlayback() {
-      audio.pause(); audio.removeAttribute("src"); playingStationId = null;
-      if (alarmTriggeredBySchedule) { alarmTriggeredBySchedule = false; alarmConfig.enabled = false; localStorage.setItem(ALARM_KEY, JSON.stringify(alarmConfig)); syncAlarmBadge(); }
+      isManualStop = true;
+      clearStreamRecoveryTimers();
+      playSeq += 1;
+      currentStationRetries = 0;
+      failedStationIdsInCycle.clear();
+
+      audio.pause();
+      audio.removeAttribute("src");
+      playingStationId = null;
+
+      if (alarmTriggeredBySchedule) {
+        alarmTriggeredBySchedule = false;
+        alarmConfig.enabled = false;
+        localStorage.setItem(ALARM_KEY, JSON.stringify(alarmConfig));
+        syncAlarmBadge();
+      }
+
+      notifyNativePlayback(false, "");
       setStatus("Остановлено");
       updateListenButtonIcon();
       updateMediaSession();
       renderCarousel();
     }
 
-    audio.addEventListener("play", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
-    audio.addEventListener("pause", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
-    audio.addEventListener("ended", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
-    audio.addEventListener("error", () => { updateListenButtonIcon(); updateMediaSession(); renderCarousel(); });
+    audio.addEventListener("playing", () => {
+      if (isManualStop || !playingStationId) return;
+      currentStationRetries = 0;
+      failedStationIdsInCycle.delete(playingStationId);
+      setStatus("В эфире", "playing");
+      armStallWatchdog();
+      updateListenButtonIcon();
+      updateMediaSession();
+      renderCarousel();
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (!isManualStop && playingStationId && !audio.paused) {
+        armStallWatchdog();
+      }
+    });
+
+    audio.addEventListener("waiting", () => {
+      if (!isManualStop && playingStationId) {
+        setStatus("Буферизация...", "playing");
+        armStallWatchdog();
+      }
+    });
+
+    audio.addEventListener("stalled", () => {
+      if (!isManualStop && playingStationId) {
+        handleStreamFailure("Поток завис");
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (!isManualStop && playingStationId) {
+        handleStreamFailure("Ошибка потока");
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      if (!isManualStop && playingStationId) {
+        handleStreamFailure("Обрыв потока");
+      }
+    });
+
+    audio.addEventListener("pause", () => {
+      if (stallTimerId) { clearTimeout(stallTimerId); stallTimerId = null; }
+      updateListenButtonIcon();
+      updateMediaSession();
+      renderCarousel();
+    });
+
+    window.addEventListener("online", () => {
+      if (!isManualStop && playingStationId) {
+        currentStationRetries = 0;
+        playStation(playingStationId, { isRetry: true });
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !isManualStop && playingStationId && audio.paused && audio.src) {
+        audio.play().catch(() => handleStreamFailure("Восстановление"));
+      }
+    });
 
     listenBtn.addEventListener("click", () => {
       const c = getCenteredStation(); if (!c) return;
-      if (playingStationId === c.id && !audio.paused) { audio.pause(); setStatus("Пауза"); }
-      else playStation(c.id);
+      if (playingStationId === c.id && !audio.paused) {
+        clearStreamRecoveryTimers();
+        audio.pause();
+        notifyNativePlayback(false, "");
+        setStatus("Пауза");
+      } else {
+        playStation(c.id, { resetCycle: true });
+      }
     });
     document.getElementById("stopBtn").addEventListener("click", stopPlayback);
 
     function stepStationPlayback(delta) {
       const list = getVisibleStations();
       if (!list.length) return;
-      const baseIdx = playingStationId
-        ? list.findIndex((s) => s.id === playingStationId)
-        : mod(Math.round(lockedIndex), list.length);
+      const baseIdx = playingStationId ? list.findIndex((s) => s.id === playingStationId) : mod(Math.round(lockedIndex), list.length);
       const nextIdx = mod((baseIdx === -1 ? 0 : baseIdx) + delta, list.length);
       lockedIndex = nextIdx;
       animateCarousel();
-      playStation(list[nextIdx].id);
+      playStation(list[nextIdx].id, { resetCycle: true });
     }
 
     document.getElementById("prevStationBtn").addEventListener("click", () => stepStationPlayback(-1));
@@ -1144,9 +1265,7 @@
     });
 
     function syncCarouselRowMetrics() {
-      const px = isPortraitMode() && carouselViewport.clientHeight > 0
-        ? carouselViewport.clientHeight / 5
-        : Number(getActivePreset().rowHeight) || 28;
+      const px = isPortraitMode() && carouselViewport.clientHeight > 0 ? carouselViewport.clientHeight / 5 : Number(getActivePreset().rowHeight) || 28;
       document.documentElement.style.setProperty("--carousel-row-px", `${px}px`);
       return px;
     }
@@ -1164,7 +1283,14 @@
         row.addEventListener("click", () => {
           if (totalMovedPx > 3) return;
           if (mod(Math.round(lockedIndex), list.length) === idx) {
-            if (playingStationId === st.id && !audio.paused) { audio.pause(); setStatus("Пауза"); } else playStation(st.id);
+            if (playingStationId === st.id && !audio.paused) {
+              clearStreamRecoveryTimers();
+              audio.pause();
+              notifyNativePlayback(false, "");
+              setStatus("Пауза");
+            } else {
+              playStation(st.id, { resetCycle: true });
+            }
           } else { lockedIndex = slot; animateCarousel(); }
         });
         frag.appendChild(row);
@@ -1247,12 +1373,8 @@
       const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "radio-stations.json";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = "radio-stations.json"; a.style.display = "none";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       setStatus("Экспорт JSON выполнен");
     });
@@ -1286,89 +1408,52 @@
     });
 
     let eqPeaks = [];
-
     function resizeAllEqCanvases() {
       if (isNightActive) return;
       const wrap = isPortraitMode() ? document.getElementById("acidEqWrapper") : document.getElementById("graphicEq");
       const cv = isPortraitMode() ? document.getElementById("acidEqCanvas") : document.getElementById("landscapeEqCanvas");
       if (!wrap || !cv) return;
-
       const r = wrap.getBoundingClientRect();
       cv.width = Math.max(10, Math.floor(r.width - 8));
       cv.height = Math.max(10, Math.floor(r.height - 6));
-
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
-
       const active = Boolean(playingStationId && !audio.paused);
       const cols = isPortraitMode() ? 18 : 16;
-      const palette = [
-        "#2563eb", "#4f46e5", "#7c3aed", "#db2777", "#ef4444",
-        "#f97316", "#fb923c", "#facc15", "#a3e635", "#22c55e",
-        "#4ade80", "#84cc16", "#eab308", "#f59e0b", "#ec4899",
-        "#a855f7", "#38bdf8", "#06b6d4"
-      ];
-
-      if (eqPeaks.length !== cols) {
-        eqPeaks = Array.from({ length: cols }, () => 0.15);
-      }
-
+      const palette = ["#2563eb","#4f46e5","#7c3aed","#db2777","#ef4444","#f97316","#fb923c","#facc15","#a3e635","#22c55e","#4ade80","#84cc16","#eab308","#f59e0b","#ec4899","#a855f7","#38bdf8","#06b6d4"];
+      if (eqPeaks.length !== cols) eqPeaks = Array.from({ length: cols }, () => 0.15);
       const baselineY = isPortraitMode() ? Math.floor(cv.height * 0.72) : cv.height - 3;
       const barAreaH = Math.max(8, baselineY - 6);
       const reflH = Math.max(0, cv.height - baselineY - 2);
       const gap = Math.max(2, Math.floor(cv.width / (cols * 6)));
       const colW = Math.max(3, (cv.width - gap * (cols - 1)) / cols);
-      const segH = 4;
-      const segGap = 1.5;
-      const t = performance.now() * 0.006;
-
+      const segH = 4, segGap = 1.5, t = performance.now() * 0.006;
       for (let i = 0; i < cols; i++) {
         const norm = i / Math.max(1, cols - 1);
         const envelope = 0.45 + 0.55 * Math.sin(norm * Math.PI);
         const wave = 0.5 + 0.5 * Math.sin(t * (1.1 + (i % 5) * 0.22) + i * 0.75);
         const level = active ? Math.min(1, (0.14 + wave * 0.82) * envelope) : 0.08;
         const barH = Math.max(segH, level * barAreaH);
-
-        if (level >= eqPeaks[i]) {
-          eqPeaks[i] = level;
-        } else {
-          eqPeaks[i] = Math.max(0.06, eqPeaks[i] - (active ? 0.014 : 0.005));
-        }
-
-        const x = i * (colW + gap);
-        const color = palette[i % palette.length];
+        eqPeaks[i] = level >= eqPeaks[i] ? level : Math.max(0.06, eqPeaks[i] - (active ? 0.014 : 0.005));
+        const x = i * (colW + gap), color = palette[i % palette.length];
         const segCount = Math.max(1, Math.floor(barH / (segH + segGap)));
-
         for (let s = 0; s < segCount; s++) {
-          const y = baselineY - (s + 1) * (segH + segGap);
           ctx.fillStyle = color;
-          ctx.fillRect(x, y, colW, segH);
+          ctx.fillRect(x, baselineY - (s + 1) * (segH + segGap), colW, segH);
         }
-
         const peakY = Math.max(2, baselineY - eqPeaks[i] * barAreaH - 3);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.9;
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(x + 0.5, peakY, Math.max(2, colW - 1), 2.5);
-        ctx.globalAlpha = 1;
-
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.9; ctx.lineWidth = 1.2;
+        ctx.strokeRect(x + 0.5, peakY, Math.max(2, colW - 1), 2.5); ctx.globalAlpha = 1;
         if (reflH > 2) {
           const grad = ctx.createLinearGradient(0, baselineY + 2, 0, cv.height);
-          grad.addColorStop(0, color);
-          grad.addEventListener && grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.globalAlpha = active ? 0.35 : 0.14;
-          ctx.fillStyle = grad;
-          ctx.fillRect(x, baselineY + 2, colW, Math.min(reflH, barH * 0.65));
-          ctx.globalAlpha = 1;
+          grad.addColorStop(0, color); grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.globalAlpha = active ? 0.35 : 0.14; ctx.fillStyle = grad;
+          ctx.fillRect(x, baselineY + 2, colW, Math.min(reflH, barH * 0.65)); ctx.globalAlpha = 1;
         }
       }
-
       const lineGrad = ctx.createLinearGradient(0, baselineY, cv.width, baselineY);
-      lineGrad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
-      lineGrad.addColorStop(0.5, "#ffffff");
-      lineGrad.addColorStop(1, "rgba(168, 85, 247, 0.25)");
-      ctx.fillStyle = lineGrad;
-      ctx.fillRect(0, baselineY - 1, cv.width, 2);
+      lineGrad.addColorStop(0, "rgba(56, 189, 248, 0.25)"); lineGrad.addColorStop(0.5, "#ffffff"); lineGrad.addColorStop(1, "rgba(168, 85, 247, 0.25)");
+      ctx.fillStyle = lineGrad; ctx.fillRect(0, baselineY - 1, cv.width, 2);
     }
     setInterval(resizeAllEqCanvases, 90);
 
