@@ -65,6 +65,7 @@ public class RadioPlaybackService extends Service {
             title = "Радио";
         }
 
+        acquireLocks();
         Notification notification = buildNotification(title.trim());
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -75,19 +76,12 @@ public class RadioPlaybackService extends Service {
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 );
             } catch (Exception e) {
-                try {
-                    startForeground(NOTIFICATION_ID, notification);
-                } catch (Exception ignored) {
-                }
+                startForeground(NOTIFICATION_ID, notification);
             }
         } else {
-            try {
-                startForeground(NOTIFICATION_ID, notification);
-            } catch (Exception ignored) {
-            }
+            startForeground(NOTIFICATION_ID, notification);
         }
 
-        acquireLocks();
         return START_STICKY;
     }
 
