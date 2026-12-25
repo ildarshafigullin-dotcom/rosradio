@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -13,7 +14,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.provider.Settings;
 import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
@@ -51,8 +51,6 @@ public class MainActivity extends Activity {
 
     private boolean isRadioPlaying = false;
     private String currentRadioTitle = "Радио";
-    private boolean notificationPromptShown = false;
-    private boolean notificationSettingsOpened = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +71,15 @@ public class MainActivity extends Activity {
         window.setNavigationBarColor(Color.parseColor("#0b1120"));
 
         setContentView(R.layout.activity_main);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATIONS_PERMISSION_REQUEST_CODE
+                );
+            }
+        }
 
         webView = findViewById(R.id.webview);
         webView.setBackgroundColor(Color.parseColor("#0b1120"));
@@ -116,19 +123,17 @@ public class MainActivity extends Activity {
                     int idx = contentDisposition.indexOf("filename=");
                     String raw = contentDisposition.substring(idx + 9).replace("\"", "").trim();
                     if (!raw.isEmpty()) {
-                        filename = raw.replaceAll("[^a-zA-Z0-9._-]", "_");
+                        filename = raw;
                     }
                 }
 
                 if (url != null && url.startsWith("blob:")) {
-                    String safeUrl = url.replace("\\", "\\\\").replace("'", "\\'");
-                    String safeFile = filename.replace("\\", "\\\\").replace("'", "\\'");
                     String js = "(function(){"
-                            + "fetch('" + safeUrl + "')"
+                            + "fetch('" + url + "')"
                             + ".then(function(r){return r.text();})"
                             + ".then(function(txt){"
                             + "  if(window.AndroidTheme && window.AndroidTheme.saveJson){"
-                            + "    window.AndroidTheme.saveJson('" + safeFile + "', txt);"
+                            + "    window.AndroidTheme.saveJson('" + filename + "', txt);"
                             + "  }"
                             + "});"
                             + "})();";
@@ -200,9 +205,6 @@ public class MainActivity extends Activity {
                 }
 
                 if (!neededRuntimePermissions.isEmpty()) {
-                    if (pendingMediaRequest != null) {
-                        pendingMediaRequest.deny();
-                    }
                     pendingMediaRequest = request;
                     requestPermissions(
                             neededRuntimePermissions.toArray(new String[0]),
@@ -261,35 +263,6 @@ public class MainActivity extends Activity {
         handleStopIntent(getIntent());
     }
 
-    private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            return;
-        }
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-            return;
-        }
-        if (!notificationPromptShown) {
-            notificationPromptShown = true;
-            requestPermissions(
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    NOTIFICATIONS_PERMISSION_REQUEST_CODE
-            );
-        }
-    }
-
-    private void openNotificationSettingsFallback() {
-        if (notificationSettingsOpened) {
-            return;
-        }
-        notificationSettingsOpened = true;
-        try {
-            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-            startActivity(intent);
-        } catch (Exception ignored) {
-        }
-    }
-
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -343,14 +316,6 @@ public class MainActivity extends Activity {
         if (webView != null) {
             webView.onResume();
             webView.resumeTimers();
-            webView.post(new Runnable() {
-                @Override
-                public void run() {
-                    requestNotificationPermissionIfNeeded();
-                }
-            });
-        } else {
-            requestNotificationPermissionIfNeeded();
         }
     }
 
@@ -445,9 +410,6 @@ public class MainActivity extends Activity {
                 || lower.startsWith("blob:")) {
             return false;
         }
-        if (!lower.startsWith("https://") && !lower.startsWith("http://")) {
-            return true;
-        }
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -525,15 +487,6 @@ public class MainActivity extends Activity {
                     }
                 }
             });
-        } else if (requestCode == NOTIFICATIONS_PERMISSION_REQUEST_CODE) {
-            boolean granted = grantResults != null
-                    && grantResults.length > 0
-                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            if (!granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                    openNotificationSettingsFallback();
-                }
-            }
         }
     }
 
@@ -581,6 +534,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        syncPlaybackService(false, "");
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
