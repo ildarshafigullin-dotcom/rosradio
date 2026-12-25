@@ -18,21 +18,11 @@ jobs:
             yes | "$CMDLINE" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           fi
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-      - name: Set APK version from run number
+      - name: Sync versionCode from run number
         run: |
           set -euo pipefail
           CODE="${GITHUB_RUN_NUMBER:-1}"
-          NAME="1.0.${CODE}"
-          if grep -q 'android:versionCode=' AndroidManifest.xml; then
-            sed -i "s/android:versionCode=\"[^\"]*\"/android:versionCode=\"${CODE}\"/" AndroidManifest.xml
-          else
-            sed -i "s/package=\"com.example.rosradio\"/package=\"com.example.rosradio\" android:versionCode=\"${CODE}\"/" AndroidManifest.xml
-          fi
-          if grep -q 'android:versionName=' AndroidManifest.xml; then
-            sed -i "s/android:versionName=\"[^\"]*\"/android:versionName=\"${NAME}\"/" AndroidManifest.xml
-          else
-            sed -i "s/android:versionCode=\"${CODE}\"/android:versionCode=\"${CODE}\" android:versionName=\"${NAME}\"/" AndroidManifest.xml
-          fi
+          sed -i "s/android:versionCode=\"[^\"]*\"/android:versionCode=\"${CODE}\"/" AndroidManifest.xml
       - name: Build APK
         run: |
           set -euo pipefail
