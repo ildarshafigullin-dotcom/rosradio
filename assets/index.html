@@ -317,7 +317,7 @@
     <section id="clockWeatherWidget" class="wx-clock-card" aria-label="Погода и время">
       <div class="wx-top-row">
         <div class="wx-top-left">
-          <div class="wx-city-label" id="weatherCity">Вильнюс</div>
+          <div class="wx-city-label" id="weatherCity">Москва</div>
           <button id="openSettingsBtn" class="settings-btn" type="button" title="Настройки города и часового пояса">⚙</button>
         </div>
         <div class="wx-top-right">
@@ -925,7 +925,7 @@
 
     let selectedTimezone = localStorage.getItem(TIMEZONE_KEY) || "local";
     let geolocationEnabled = localStorage.getItem(GEOLOCATION_ENABLED_KEY) === "true";
-    let weatherCityName = localStorage.getItem(WEATHER_CITY_KEY) || "Вильнюс";
+    let weatherCityName = localStorage.getItem(WEATHER_CITY_KEY) || "Москва";
     document.getElementById("weatherCity").textContent = weatherCityName;
 
     function updateClock() {
