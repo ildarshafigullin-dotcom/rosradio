@@ -562,8 +562,8 @@
     const MAX_SWIPE_STEPS = 5;
 
     const MAX_RETRIES_PER_STATION = 3;
-    const RETRY_BASE_DELAY_MS = 1800;
-    const STALL_TIMEOUT_MS = 15000;
+    const RETRY_BASE_DELAY_MS = 2500;
+    const STALL_TIMEOUT_MS = 40000;
 
     const DEFAULT_PRESET_PORTRAIT = {
       tempSize: 29, clockSize: 37, dateSize: 11, titleSize: 27, stationFont: 1.22,
@@ -692,6 +692,9 @@
     let currentStationRetries = 0;
     let failedStationIdsInCycle = new Set();
     let isManualStop = false;
+    let lastObservedTime = -1;
+    let lastProgressAt = 0;
+    let lastStallNoticeAt = 0;
 
     const audio = document.getElementById("audioPlayer");
     const listenBtn = document.getElementById("listenBtn");
@@ -793,8 +796,12 @@
       if (!playingStationId || audio.paused || isManualStop) return;
       stallTimerId = setTimeout(() => {
         if (!playingStationId || audio.paused || isManualStop) return;
-        if (audio.readyState < 3) {
+        const now = Date.now();
+        const progressed = audio.currentTime !== lastObservedTime || (now - lastProgressAt) < STALL_TIMEOUT_MS;
+        if (!progressed && audio.readyState < 3) {
           handleStreamFailure("Поток завис");
+        } else {
+          armStallWatchdog();
         }
       }, STALL_TIMEOUT_MS);
     }
@@ -1024,12 +1031,38 @@
     document.getElementById("volumeIcon").addEventListener("click", () => applyVolume(currentVolume > 0 ? 0 : 0.8, true));
 
     async function resolveStreamUrl(rawUrl) {
-      let url = rawUrl;
+      let url = (rawUrl || "").trim();
+      if (!url) return url;
+
       if (/\.m3u8?(\?|#|$)/i.test(url)) {
         try {
-          const txt = await (await fetch(url)).text();
-          const line = txt.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !l.startsWith("#"));
-          if (line) url = new URL(line, url).href;
+          const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+          const resp = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (timer) clearTimeout(timer);
+
+          if (resp && resp.ok) {
+            const txt = await resp.text();
+            const lines = txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+            let picked = "";
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i];
+              if (line.startsWith("#EXT-X-STREAM-INF") && i + 1 < lines.length) {
+                const next = lines[i + 1];
+                if (next && !next.startsWith("#")) {
+                  picked = next;
+                  break;
+                }
+              }
+            }
+            if (!picked) {
+              picked = lines.find((l) => !l.startsWith("#")) || "";
+            }
+            if (picked) {
+              url = new URL(picked, url).href;
+            }
+          }
         } catch (_) {}
       }
       return url;
@@ -1105,6 +1138,9 @@
 
       const seq = ++playSeq;
       playingStationId = id;
+      lastObservedTime = -1;
+      lastProgressAt = Date.now();
+      lastStallNoticeAt = 0;
       document.getElementById("currentTitle").textContent = st.name;
 
       const list = getVisibleStations();
@@ -1132,6 +1168,7 @@
         if (seq !== playSeq || isManualStop) return;
         currentStationRetries = 0;
         failedStationIdsInCycle.delete(id);
+        lastProgressAt = Date.now();
         setStatus("В эфире", "playing");
         armStallWatchdog();
       } catch (_) {
@@ -1150,6 +1187,8 @@
       playSeq += 1;
       currentStationRetries = 0;
       failedStationIdsInCycle.clear();
+      lastObservedTime = -1;
+      lastProgressAt = 0;
 
       audio.pause();
       audio.removeAttribute("src");
@@ -1171,9 +1210,13 @@
 
     audio.addEventListener("playing", () => {
       if (isManualStop || !playingStationId) return;
+      const st = stations.find((s) => s.id === playingStationId);
       currentStationRetries = 0;
       failedStationIdsInCycle.delete(playingStationId);
+      lastObservedTime = audio.currentTime;
+      lastProgressAt = Date.now();
       setStatus("В эфире", "playing");
+      notifyNativePlayback(true, st ? st.name : "Радио");
       armStallWatchdog();
       updateListenButtonIcon();
       updateMediaSession();
@@ -1182,6 +1225,8 @@
 
     audio.addEventListener("timeupdate", () => {
       if (!isManualStop && playingStationId && !audio.paused) {
+        lastObservedTime = audio.currentTime;
+        lastProgressAt = Date.now();
         armStallWatchdog();
       }
     });
@@ -1195,7 +1240,11 @@
 
     audio.addEventListener("stalled", () => {
       if (!isManualStop && playingStationId) {
-        handleStreamFailure("Поток завис");
+        const now = Date.now();
+        if (now - lastStallNoticeAt > 3000) {
+          lastStallNoticeAt = now;
+          setStatus("Буферизация...", "playing");
+        }
       }
     });
 
